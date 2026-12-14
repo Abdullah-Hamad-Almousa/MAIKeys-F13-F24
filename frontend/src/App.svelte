@@ -1,0 +1,324 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { Events, Window } from '@wailsio/runtime';
+  import { KeyService } from '../bindings/key-sender/internal/keys';
+  import { KeysenderCountdown, KeysenderSent } from '../bindings/events';
+  import StatusBar from './lib/StatusBar.svelte';
+  import KeyGrid from './lib/KeyGrid.svelte';
+  import SettingsPanel from './lib/SettingsPanel.svelte';
+  import CountdownOverlay from './lib/CountdownOverlay.svelte';
+  import RecentLog from './lib/RecentLog.svelte';
+  import { DEFAULT_KEYS, loadSettings, saveSettings } from './lib/settings';
+  import type { BackendStatusInfo, KeySenderSettings, LogEntry } from './lib/types';
+
+  let keys = $state<string[]>([...DEFAULT_KEYS]);
+  let settings = $state<KeySenderSettings>(loadSettings());
+
+  let backendStatus = $state<BackendStatusInfo>({
+    available: false,
+    backendName: '',
+    error: '',
+    loading: true,
+  });
+
+  let isSending = $state(false);
+  let activeKey = $state<string | null>(null);
+  let remainingSeconds = $state(0);
+  let cancelling = $state(false);
+  let cancelRequested = $state(false);
+  let sendError = $state('');
+  let recentLogs = $state<LogEntry[]>([]);
+
+  let logSeq = 0;
+
+  let buttonsDisabled = $derived(isSending || backendStatus.loading || !backendStatus.available);
+
+  $effect(() => {
+    saveSettings(settings);
+  });
+
+  function formatTimestamp(date: Date): string {
+    return date.toLocaleTimeString([], {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }
+
+  function pushLog(entry: Omit<LogEntry, 'id' | 'timestamp'>): void {
+    logSeq += 1;
+    const item: LogEntry = {
+      id: `${Date.now()}-${logSeq}`,
+      timestamp: formatTimestamp(new Date()),
+      ...entry,
+    };
+    recentLogs = [item, ...recentLogs].slice(0, 10);
+  }
+
+  function extractErrorMessage(err: unknown): string {
+    if (err instanceof Error) return err.message;
+    if (typeof err === 'string') return err;
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return 'Unknown error';
+    }
+  }
+
+  async function refreshStatus(): Promise<void> {
+    backendStatus = { ...backendStatus, loading: true };
+    try {
+      const info = await KeyService.Status();
+      backendStatus = {
+        available: info.Available,
+        backendName: info.Backend,
+        error: info.Available ? '' : info.Message || 'Backend unavailable',
+        loading: false,
+      };
+    } catch (err) {
+      backendStatus = {
+        available: false,
+        backendName: '',
+        error: extractErrorMessage(err),
+        loading: false,
+      };
+    }
+  }
+
+  async function loadKeys(): Promise<void> {
+    try {
+      const result = await KeyService.Keys();
+      if (result && result.length > 0) {
+        keys = result;
+      }
+    } catch {
+      // Keep DEFAULT_KEYS fallback
+    }
+  }
+
+  async function applyAlwaysOnTop(enabled: boolean): Promise<void> {
+    try {
+      await Window.SetAlwaysOnTop(enabled);
+    } catch (err) {
+      sendError = `Failed to set Always on Top: ${extractErrorMessage(err)}`;
+    }
+  }
+
+  function handleUpdateSettings(next: KeySenderSettings): void {
+    settings = next;
+  }
+
+  async function handleToggleAlwaysOnTop(enabled: boolean): Promise<void> {
+    settings = { ...settings, alwaysOnTop: enabled };
+    await applyAlwaysOnTop(enabled);
+  }
+
+  async function handleSend(key: string): Promise<void> {
+    if (buttonsDisabled) return;
+
+    sendError = '';
+    cancelRequested = false;
+    cancelling = false;
+    activeKey = key;
+    remainingSeconds = settings.delaySeconds;
+    isSending = true;
+
+    try {
+      await KeyService.Send({
+        Key: key,
+        DelayMs: settings.delaySeconds * 1000,
+        Repeat: settings.repeatCount,
+        IntervalMs: settings.intervalMs,
+        HoldMs: settings.holdMs,
+      });
+    } catch (err) {
+      const msg = extractErrorMessage(err);
+      const wasCanceled =
+        cancelRequested ||
+        msg.toLowerCase().includes('canceled') ||
+        msg.toLowerCase().includes('cancelled');
+
+      if (!wasCanceled) {
+        sendError = msg;
+        pushLog({
+          key,
+          repeatCount: 1,
+          ok: false,
+          error: msg,
+        });
+      }
+    } finally {
+      isSending = false;
+      activeKey = null;
+      remainingSeconds = 0;
+      cancelling = false;
+      cancelRequested = false;
+    }
+  }
+
+  async function handleCancel(): Promise<void> {
+    if (!isSending || cancelling) return;
+    cancelling = true;
+    cancelRequested = true;
+    try {
+      await KeyService.Cancel();
+    } catch (err) {
+      sendError = `Cancel failed: ${extractErrorMessage(err)}`;
+      cancelling = false;
+    }
+  }
+
+  function handleClearLog(): void {
+    recentLogs = [];
+  }
+
+  onMount(() => {
+    const offCountdown = Events.On(KeysenderCountdown, (ev) => {
+      if (typeof ev.data === 'number') {
+        remainingSeconds = ev.data;
+      }
+    });
+
+    const offSent = Events.On(KeysenderSent, (ev) => {
+      if (typeof ev.data === 'string' && ev.data.length > 0) {
+        pushLog({
+          key: ev.data,
+          repeatCount: 1,
+          ok: true,
+        });
+      }
+    });
+
+    void loadKeys();
+    void refreshStatus();
+    if (settings.alwaysOnTop) {
+      void applyAlwaysOnTop(true);
+    }
+
+    return () => {
+      offCountdown();
+      offSent();
+    };
+  });
+</script>
+
+<main class="app-shell">
+  <header class="app-header">
+    <div class="title-block">
+      <h1>Key Sender</h1>
+      <p class="subtitle">Send extended function keys (F13–F24) to the focused window</p>
+    </div>
+    <span class="badge">F13–F24</span>
+  </header>
+
+  <StatusBar status={backendStatus} onRetry={refreshStatus} />
+
+  {#if sendError}
+    <div class="action-error" role="alert">
+      <span>{sendError}</span>
+      <button type="button" class="dismiss-btn" onclick={() => (sendError = '')} aria-label="Dismiss error">
+        ×
+      </button>
+    </div>
+  {/if}
+
+  <KeyGrid
+    {keys}
+    disabled={buttonsDisabled}
+    {activeKey}
+    onSend={handleSend}
+  />
+
+  <SettingsPanel
+    {settings}
+    disabled={isSending}
+    onUpdate={handleUpdateSettings}
+    onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
+  />
+
+  <RecentLog entries={recentLogs} onClear={handleClearLog} />
+</main>
+
+{#if isSending && activeKey}
+  <CountdownOverlay
+    {activeKey}
+    {remainingSeconds}
+    {cancelling}
+    onCancel={handleCancel}
+  />
+{/if}
+
+<style>
+  .app-shell {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 2px 4px;
+    --wails-draggable: drag;
+  }
+
+  .title-block {
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .badge {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: var(--accent-hover);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .action-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger-border);
+    color: #fecaca;
+    font-size: 12.5px;
+  }
+
+  .dismiss-btn {
+    border: none;
+    background: transparent;
+    color: #fecaca;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+</style>

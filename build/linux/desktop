@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A key-sender application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/key-sender %u
+Terminal=false
+Type=Application
+Icon=key-sender
+Categories=Utility;
+StartupWMClass=key-sender
+
+ 

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=key-sender
+Exec=key-sender
+Icon=key-sender
+Categories=Development;
+Terminal=false
+Keywords=wails
+Version=1.0
+StartupNotify=false
