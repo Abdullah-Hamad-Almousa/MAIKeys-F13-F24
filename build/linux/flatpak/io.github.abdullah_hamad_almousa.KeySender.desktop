@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Key Sender
+Comment=Send F13-F24 key events to the focused window
+Exec=key-sender
+Icon=io.github.abdullah_hamad_almousa.KeySender
+Categories=Utility;
+Terminal=false
+StartupNotify=false

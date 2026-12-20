@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  windows-nsis:
+    name: Windows NSIS (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install NSIS
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
+      - name: Install wails3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - name: Build Windows NSIS installer
+        run: |
+          wails3 task windows:create:nsis:installer ARCH=${{ matrix.arch }}
+          mkdir -p out/win/installer
+          cp bin/key-sender-${{ matrix.arch }}-installer.exe out/win/installer/key-sender-windows-${{ matrix.arch }}-installer.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-nsis-${{ matrix.arch }}
+          path: out/
+
+  linux-native:
+    name: Linux ${{ matrix.goarch }} (CGO + AppImage + Flatpak)
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            goarch: amd64
+            pkgarch: x86_64
+            build_tar_pkgs: false
+          - runner: ubuntu-24.04-arm
+            goarch: arm64
+            pkgarch: aarch64
+            build_tar_pkgs: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install GTK4, WebKitGTK 6.0, and Flatpak Builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev \
+            flatpak flatpak-builder fuse
+      - name: Install wails3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - name: Build native binary
+        run: wails3 build
+      - name: Package tar, deb, rpm, arch, AppImage (arm64)
+        if: matrix.build_tar_pkgs
+        run: |
+          mkdir -p out/linux/{tar,deb,rpm,arch,appimage}
+          tar -C bin -czf out/linux/tar/key-sender-linux-${{ matrix.goarch }}.tar.gz key-sender
+          GOARCH=${{ matrix.goarch }} wails3 tool package -name key-sender -format deb -config ./build/linux/nfpm/nfpm.yaml -out out/linux/deb
+          mv out/linux/deb/key-sender.deb out/linux/deb/key-sender-linux-${{ matrix.goarch }}.deb
+          GOARCH=${{ matrix.goarch }} wails3 tool package -name key-sender -format rpm -config ./build/linux/nfpm/nfpm.yaml -out out/linux/rpm
+          mv out/linux/rpm/key-sender.rpm out/linux/rpm/key-sender-linux-${{ matrix.pkgarch }}.rpm
+          GOARCH=${{ matrix.goarch }} wails3 tool package -name key-sender -format archlinux -config ./build/linux/nfpm/nfpm.yaml -out out/linux/arch
+          mv out/linux/arch/key-sender.pkg.tar.zst out/linux/arch/key-sender-linux-${{ matrix.pkgarch }}.pkg.tar.zst
+          wails3 task linux:create:appimage
+          cp bin/key-sender-${{ matrix.pkgarch }}.AppImage out/linux/appimage/key-sender-linux-${{ matrix.pkgarch }}.AppImage
+      - name: Build Flatpak bundle
+        run: |
+          flatpak remote-add --if-not-exists --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub org.gnome.Platform//49 org.gnome.Sdk//49
+          flatpak-builder --user --force-clean --repo=flatpak-repo flatpak-build \
+            build/linux/flatpak/io.github.abdullah_hamad_almousa.KeySender.yml
+          mkdir -p out/linux/flatpak
+          flatpak build-bundle flatpak-repo \
+            out/linux/flatpak/key-sender-linux-${{ matrix.pkgarch }}.flatpak \
+            io.github.abdullah_hamad_almousa.KeySender
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.pkgarch }}
+          path: out/

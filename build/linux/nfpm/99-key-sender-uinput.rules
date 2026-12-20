@@ -1,0 +1,2 @@
+# Allow active local desktop sessions to access /dev/uinput for F13-F24 key injection
+KERNEL=="uinput", TAG+="uaccess"

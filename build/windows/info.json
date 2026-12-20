@@ -7,11 +7,11 @@
 		"0409": {
 			"FileVersion": "0.1.0",
 			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A key-sender application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
-			"Comments": "This is a comment"
+			"CompanyName": "Abdullah Hamad Almousa",
+			"FileDescription": "Lightweight desktop utility that sends F13-F24 key events to the focused window",
+			"LegalCopyright": "(c) 2026, Abdullah Hamad Almousa",
+			"ProductName": "Key Sender",
+			"Comments": "F13-F24 virtual keyboard sender for Windows and Linux"
 		}
 	}
 }

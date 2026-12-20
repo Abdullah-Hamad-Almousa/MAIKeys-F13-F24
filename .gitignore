@@ -4,4 +4,12 @@ bin/
 frontend/dist/
 frontend/node_modules/
 *.log
+*.syso
 PLAN.md
+versions/
+build/linux/appimage/build/
+build/linux/appimage/key-sender
+build/linux/appimage/key-sender.png
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+flatpak-build/
+flatpak-repo/

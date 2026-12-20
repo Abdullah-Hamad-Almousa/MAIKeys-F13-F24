@@ -1,0 +1,32 @@
+id: io.github.abdullah_hamad_almousa.KeySender
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: key-sender
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  # /dev/uinput is required for F13-F24 virtual keyboard injection on Wayland and X11.
+  # Flatpak's --device=input only exposes /dev/input/*, not /dev/uinput.
+  # Users still need a host udev rule: KERNEL=="uinput", TAG+="uaccess"
+  - --device=all
+
+modules:
+  - name: key-sender
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 key-sender /app/bin/key-sender
+      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+      - install -Dm644 ${FLATPAK_ID}.desktop /app/share/applications/${FLATPAK_ID}.desktop
+      - install -Dm644 ${FLATPAK_ID}.metainfo.xml /app/share/metainfo/${FLATPAK_ID}.metainfo.xml
+    sources:
+      - type: file
+        path: ../../../bin/key-sender
+      - type: file
+        path: icon-512.png
+      - type: file
+        path: io.github.abdullah_hamad_almousa.KeySender.desktop
+      - type: file
+        path: io.github.abdullah_hamad_almousa.KeySender.metainfo.xml

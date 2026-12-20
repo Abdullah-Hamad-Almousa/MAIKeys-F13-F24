@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.abdullah_hamad_almousa.KeySender</id>
+  <name>Key Sender</name>
+  <summary>Send F13-F24 key events to the focused window</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.abdullah_hamad_almousa">
+    <name>Abdullah Hamad Almousa</name>
+  </developer>
+  <description>
+    <p>
+      Key Sender is a lightweight desktop utility built with Go, Wails v3, and Svelte
+      that injects real F13-F24 key press and release events to whichever window currently
+      has focus.
+    </p>
+    <p>
+      On Linux, it creates a virtual keyboard via /dev/uinput so injection works on both
+      Wayland and X11. Because Flatpak cannot install host udev rules, users must grant
+      non-root access to /dev/uinput on the host (e.g. KERNEL=="uinput", TAG+="uaccess").
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.abdullah_hamad_almousa.KeySender.desktop</launchable>
+  <url type="homepage">https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24</url>
+  <url type="bugtracker">https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/issues</url>
+  <releases>
+    <release version="0.1.0" date="2026-12-20">
+      <description>
+        <p>Initial release with F13-F24 keypad, delay countdown, repeat/hold controls, and always-on-top toggle.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1" />
+</component>
