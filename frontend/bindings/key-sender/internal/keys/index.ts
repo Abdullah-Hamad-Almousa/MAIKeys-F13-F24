@@ -7,6 +7,9 @@ export {
 };
 
 export type {
+    ReleaseAsset,
+    ReleaseInfo,
     SendRequest,
-    StatusInfo
+    StatusInfo,
+    VersionInfo
 } from "./models.js";

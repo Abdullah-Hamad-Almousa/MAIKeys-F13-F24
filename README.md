@@ -1,6 +1,24 @@
 # Key Sender (F13–F24)
 
+[![Latest Release](https://img.shields.io/github/v/release/Abdullah-Hamad-Almousa/Linux-Key-F13-F24?label=Release)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest)
+[![Release Workflow](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml/badge.svg)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml)
+[![Total Downloads](https://img.shields.io/github/downloads/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/total?label=Downloads)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest)
+
 A lightweight desktop utility built with **Go**, **Wails v3**, and **Svelte 5** that sends real `F13`–`F24` key press and release events to whichever window currently has focus. Useful for binding extra macro keys or triggering custom desktop/application shortcuts without needing physical F13–F24 keys on your keyboard.
+
+## Download
+
+Grab the latest pre-built release for your platform:
+
+| Platform | Architecture | Download |
+| --- | --- | --- |
+| **Windows** | `amd64` (x64) | [Installer (.exe)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-windows-amd64-installer.exe) |
+| **Windows** | `arm64` | [Installer (.exe)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-windows-arm64-installer.exe) |
+| **macOS** | Universal (`amd64` + `arm64`) | [DMG (.dmg)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-macos-universal.dmg) |
+| **Linux** | `amd64` / `x86_64` | [AppImage](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.AppImage) · [.deb](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-amd64.deb) · [.rpm](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.rpm) · [Arch](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.pkg.tar.zst) · [Flatpak](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.flatpak) · [.tar.gz](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-amd64.tar.gz) |
+| **Linux** | `arm64` / `aarch64` | [AppImage](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.AppImage) · [.deb](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-arm64.deb) · [.rpm](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.rpm) · [Arch](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.pkg.tar.zst) · [Flatpak](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.flatpak) · [.tar.gz](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-arm64.tar.gz) |
+
+Looking for older versions? See **[All Releases / Older Versions](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases)**.
 
 ## Features
 
@@ -9,6 +27,7 @@ A lightweight desktop utility built with **Go**, **Wails v3**, and **Svelte 5** 
 - **Repeat, interval, and hold controls** (repeat 1–100, interval 20–5000 ms, hold 10–1000 ms) persisted to `localStorage`
 - **Always on Top** window toggle
 - **Backend status bar** and **Recent Sends** history log
+- **In-app version & downloads dialog** showing the installed version and published GitHub releases with direct download buttons
 
 ## Tech Stack
 
@@ -112,6 +131,15 @@ Synthesizing global keyboard events via CoreGraphics requires Accessibility perm
   npx svelte-check
   npm run build
   ```
+
+## Publishing a New Release
+
+GitHub Actions automatically builds installers for Windows, macOS, and Linux, injects the tag version into the app binary, and publishes a GitHub Release whenever you push a `v*` tag:
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
 
 ## Testing F13–F24 Output
 

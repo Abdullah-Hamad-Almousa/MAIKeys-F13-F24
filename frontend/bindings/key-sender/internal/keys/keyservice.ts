@@ -15,6 +15,13 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 /**
+ * AppInfo returns metadata about the currently running build and platform.
+ */
+export function AppInfo(): $CancellablePromise<$models.VersionInfo> {
+    return $Call.ByID(1161177624);
+}
+
+/**
  * Cancel stops any pending countdown or active repeat sequence.
  */
 export function Cancel(): $CancellablePromise<void> {
@@ -26,6 +33,13 @@ export function Cancel(): $CancellablePromise<void> {
  */
 export function Keys(): $CancellablePromise<string[] | null> {
     return $Call.ByID(3556539381);
+}
+
+/**
+ * Releases fetches up to 10 published (non-draft) releases from GitHub.
+ */
+export function Releases(): $CancellablePromise<$models.ReleaseInfo[] | null> {
+    return $Call.ByID(2288950255);
 }
 
 /**

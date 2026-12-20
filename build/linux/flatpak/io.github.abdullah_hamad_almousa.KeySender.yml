@@ -6,6 +6,7 @@ command: key-sender
 
 finish-args:
   - --share=ipc
+  - --share=network
   - --socket=wayland
   - --socket=fallback-x11
   # /dev/uinput is required for F13-F24 virtual keyboard injection on Wayland and X11.

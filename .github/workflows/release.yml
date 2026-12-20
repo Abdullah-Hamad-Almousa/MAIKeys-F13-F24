@@ -6,6 +6,9 @@ on:
     tags:
       - 'v*'
 
+env:
+  APP_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
 jobs:
   windows-nsis:
     name: Windows NSIS (${{ matrix.arch }})
@@ -46,7 +49,7 @@ jobs:
           - runner: ubuntu-24.04
             goarch: amd64
             pkgarch: x86_64
-            build_tar_pkgs: false
+            build_tar_pkgs: true
           - runner: ubuntu-24.04-arm
             goarch: arm64
             pkgarch: aarch64
@@ -69,7 +72,7 @@ jobs:
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
       - name: Build native binary
         run: wails3 build
-      - name: Package tar, deb, rpm, arch, AppImage (arm64)
+      - name: Package tar, deb, rpm, arch, AppImage
         if: matrix.build_tar_pkgs
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
@@ -121,14 +124,18 @@ jobs:
       - name: Build universal Mach-O binary (amd64 + arm64)
         run: |
           mkdir -p bin
+          LDFLAGS="-w -s"
+          if [ -n "$APP_VERSION" ]; then
+            LDFLAGS="$LDFLAGS -X key-sender/internal/keys.AppVersion=$APP_VERSION"
+          fi
           CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 \
             CGO_CFLAGS="-mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0" \
             MACOSX_DEPLOYMENT_TARGET="12.0" \
-            go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/key-sender-amd64 .
+            go build -tags production -trimpath -buildvcs=false -ldflags="$LDFLAGS" -o bin/key-sender-amd64 .
           CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 \
             CGO_CFLAGS="-mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0" \
             MACOSX_DEPLOYMENT_TARGET="12.0" \
-            go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/key-sender-arm64 .
+            go build -tags production -trimpath -buildvcs=false -ldflags="$LDFLAGS" -o bin/key-sender-arm64 .
           lipo -create -output bin/key-sender bin/key-sender-amd64 bin/key-sender-arm64
           rm -f bin/key-sender-amd64 bin/key-sender-arm64
           lipo -info bin/key-sender

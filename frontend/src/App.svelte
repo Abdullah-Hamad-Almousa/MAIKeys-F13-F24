@@ -8,8 +8,12 @@
   import SettingsPanel from './lib/SettingsPanel.svelte';
   import CountdownOverlay from './lib/CountdownOverlay.svelte';
   import RecentLog from './lib/RecentLog.svelte';
+  import ReleasesModal from './lib/ReleasesModal.svelte';
   import { DEFAULT_KEYS, loadSettings, saveSettings } from './lib/settings';
+  import type { ReleaseInfo, VersionInfo } from '../bindings/key-sender/internal/keys';
   import type { BackendStatusInfo, KeySenderSettings, LogEntry } from './lib/types';
+
+  const FALLBACK_REPO_URL = 'https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24';
 
   let keys = $state<string[]>([...DEFAULT_KEYS]);
   let settings = $state<KeySenderSettings>(loadSettings());
@@ -30,9 +34,29 @@
   let sendError = $state('');
   let recentLogs = $state<LogEntry[]>([]);
 
+  let appInfo = $state<VersionInfo>({
+    Current: '0.1.0',
+    OS: '',
+    Arch: '',
+    RepoURL: FALLBACK_REPO_URL,
+    ReleasesURL: `${FALLBACK_REPO_URL}/releases`,
+  });
+  let releasesOpen = $state(false);
+  let releases = $state<ReleaseInfo[]>([]);
+  let releasesLoading = $state(false);
+  let releasesLoaded = $state(false);
+  let releasesError = $state('');
+
   let logSeq = 0;
 
   let buttonsDisabled = $derived(isSending || backendStatus.loading || !backendStatus.available);
+  let hasUpdate = $derived.by(() => {
+    const latest = releases.find((r) => !r.Prerelease);
+    if (!latest) return false;
+    const latestVer = latest.TagName.trim().replace(/^[vV]/, '');
+    const currentVer = appInfo.Current.trim().replace(/^[vV]/, '');
+    return latestVer.length > 0 && latestVer !== currentVer;
+  });
 
   $effect(() => {
     saveSettings(settings);
@@ -172,6 +196,48 @@
     }
   }
 
+  async function loadAppInfo(): Promise<void> {
+    try {
+      const info = await KeyService.AppInfo();
+      if (info && info.Current) {
+        appInfo = info;
+      }
+    } catch {
+      // Keep fallback appInfo
+    }
+  }
+
+  async function loadReleases(quiet = false): Promise<void> {
+    if (releasesLoading) return;
+    releasesLoading = true;
+    if (!quiet) {
+      releasesError = '';
+    }
+    try {
+      const list = await KeyService.Releases();
+      releases = list ?? [];
+      releasesLoaded = true;
+      releasesError = '';
+    } catch (err) {
+      if (!quiet) {
+        releasesError = extractErrorMessage(err);
+      }
+    } finally {
+      releasesLoading = false;
+    }
+  }
+
+  function handleOpenReleases(): void {
+    releasesOpen = true;
+    if (!releasesLoaded || releasesError) {
+      void loadReleases(false);
+    }
+  }
+
+  function handleCloseReleases(): void {
+    releasesOpen = false;
+  }
+
   function handleClearLog(): void {
     recentLogs = [];
   }
@@ -195,6 +261,8 @@
 
     void loadKeys();
     void refreshStatus();
+    void loadAppInfo();
+    void loadReleases(true);
     if (settings.alwaysOnTop) {
       void applyAlwaysOnTop(true);
     }
@@ -212,7 +280,26 @@
       <h1>Key Sender</h1>
       <p class="subtitle">Send extended function keys (F13–F24) to the focused window</p>
     </div>
-    <span class="badge">F13–F24</span>
+    <div class="header-actions">
+      <button
+        type="button"
+        class="version-btn"
+        onclick={handleOpenReleases}
+        title={hasUpdate ? 'Update available — open versions and downloads' : 'View versions and downloads'}
+        aria-label={hasUpdate ? `Version ${appInfo.Current}, update available. Open downloads.` : `Version ${appInfo.Current}. Open downloads.`}
+      >
+        <svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>v{appInfo.Current}</span>
+        {#if hasUpdate}
+          <span class="update-dot" aria-hidden="true"></span>
+        {/if}
+      </button>
+      <span class="badge">F13–F24</span>
+    </div>
   </header>
 
   <StatusBar status={backendStatus} onRetry={refreshStatus} />
@@ -253,6 +340,16 @@
   />
 {/if}
 
+<ReleasesModal
+  open={releasesOpen}
+  {appInfo}
+  {releases}
+  loading={releasesLoading}
+  error={releasesError}
+  onClose={handleCloseReleases}
+  onRefresh={() => void loadReleases(false)}
+/>
+
 <style>
   .app-shell {
     width: 100%;
@@ -289,6 +386,50 @@
     margin: 2px 0 0;
     font-size: 12.5px;
     color: var(--text-muted);
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .version-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .version-btn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text);
+    border-color: rgba(59, 130, 246, 0.45);
+  }
+
+  .dl-icon {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+  }
+
+  .update-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.75);
   }
 
   .badge {
