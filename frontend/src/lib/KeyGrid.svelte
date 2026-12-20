@@ -1,6 +1,7 @@
 <script lang="ts">
   interface Props {
     keys: readonly string[];
+    unsupportedKeys?: readonly string[];
     disabled?: boolean;
     activeKey?: string | null;
     onSend: (key: string) => void;
@@ -8,26 +9,32 @@
 
   let {
     keys,
+    unsupportedKeys = [],
     disabled = false,
     activeKey = null,
     onSend,
   }: Props = $props();
+
+  let unsupportedSet = $derived(new Set(unsupportedKeys));
 </script>
 
 <section class="grid-panel" aria-label="Function keys F13 to F24">
   <div class="key-grid">
     {#each keys as keyName (keyName)}
       {@const isActive = activeKey === keyName}
+      {@const isUnsupported = unsupportedSet.has(keyName)}
       <button
         type="button"
         class="key-btn"
         class:is-active={isActive}
-        disabled={disabled}
+        class:is-unsupported={isUnsupported}
+        disabled={disabled || isUnsupported}
+        title={isUnsupported ? `${keyName} is not supported on this platform (F13–F20 only)` : undefined}
         onclick={() => onSend(keyName)}
-        aria-label={`Send ${keyName}`}
+        aria-label={isUnsupported ? `${keyName} (not supported)` : `Send ${keyName}`}
       >
         <span class="key-label">{keyName}</span>
-        <span class="key-sub">{isActive ? 'Active' : 'Send'}</span>
+        <span class="key-sub">{isUnsupported ? 'N/A' : isActive ? 'Active' : 'Send'}</span>
       </button>
     {/each}
   </div>
@@ -100,6 +107,11 @@
   .key-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .key-btn.is-unsupported {
+    opacity: 0.35;
+    border-style: dashed;
   }
 
   .key-label {

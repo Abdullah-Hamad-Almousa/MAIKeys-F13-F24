@@ -19,6 +19,7 @@
     backendName: '',
     error: '',
     loading: true,
+    unsupportedKeys: [],
   });
 
   let isSending = $state(false);
@@ -75,6 +76,7 @@
         backendName: info.Backend,
         error: info.Available ? '' : info.Message || 'Backend unavailable',
         loading: false,
+        unsupportedKeys: info.UnsupportedKeys ?? [],
       };
     } catch (err) {
       backendStatus = {
@@ -82,6 +84,7 @@
         backendName: '',
         error: extractErrorMessage(err),
         loading: false,
+        unsupportedKeys: [],
       };
     }
   }
@@ -225,6 +228,7 @@
 
   <KeyGrid
     {keys}
+    unsupportedKeys={backendStatus.unsupportedKeys}
     disabled={buttonsDisabled}
     {activeKey}
     onSend={handleSend}

@@ -11,6 +11,7 @@ export interface BackendStatusInfo {
   backendName: string;
   error: string;
   loading: boolean;
+  unsupportedKeys: string[];
 }
 
 export interface CountdownState {

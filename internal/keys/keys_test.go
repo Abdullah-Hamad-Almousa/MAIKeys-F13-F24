@@ -364,3 +364,58 @@ func TestServiceShutdownCancelsAndClosesSender(t *testing.T) {
 		t.Fatal("expected Status().Available = false after ServiceShutdown()")
 	}
 }
+
+type mockReadyAndSupportSender struct {
+	fakeSender
+	mu          sync.Mutex
+	readyErr    error
+	unsupported []string
+}
+
+func (m *mockReadyAndSupportSender) CheckReady() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.readyErr
+}
+
+func (m *mockReadyAndSupportSender) UnsupportedKeys() []string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	out := make([]string, len(m.unsupported))
+	copy(out, m.unsupported)
+	return out
+}
+
+func TestStatusLiveReadyCheckerAndUnsupportedKeys(t *testing.T) {
+	wantErr := errors.New("Accessibility permission required")
+	wantUnsupported := []string{"F21", "F22", "F23", "F24"}
+	sender := &mockReadyAndSupportSender{
+		readyErr:    wantErr,
+		unsupported: wantUnsupported,
+	}
+	svc := newKeyServiceWithSender(sender, nil, nil)
+
+	st := svc.Status()
+	if st.Available {
+		t.Fatalf("Status().Available = true, want false when CheckReady fails")
+	}
+	if st.Message != wantErr.Error() {
+		t.Fatalf("Status().Message = %q, want %q", st.Message, wantErr.Error())
+	}
+	if !reflect.DeepEqual(st.UnsupportedKeys, wantUnsupported) {
+		t.Fatalf("Status().UnsupportedKeys = %v, want %v", st.UnsupportedKeys, wantUnsupported)
+	}
+
+	// Simulate granting permission without restarting KeyService.
+	sender.mu.Lock()
+	sender.readyErr = nil
+	sender.mu.Unlock()
+
+	st = svc.Status()
+	if !st.Available || st.Message != "ready" {
+		t.Fatalf("Status() after permission grant = %+v, want Available=true, Message=ready", st)
+	}
+	if !reflect.DeepEqual(st.UnsupportedKeys, wantUnsupported) {
+		t.Fatalf("Status().UnsupportedKeys after grant = %v, want %v", st.UnsupportedKeys, wantUnsupported)
+	}
+}

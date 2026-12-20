@@ -94,3 +94,87 @@ jobs:
         with:
           name: linux-${{ matrix.pkgarch }}
           path: out/
+
+  macos-universal:
+    name: macOS Universal (amd64 + arm64 DMG)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install wails3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - name: Run Go vet and tests
+        run: |
+          go vet ./...
+          go test -v ./...
+      - name: Build frontend and bindings
+        run: wails3 task common:build:frontend
+      - name: Build universal Mach-O binary (amd64 + arm64)
+        run: |
+          mkdir -p bin
+          CGO_ENABLED=1 GOOS=darwin GOARCH=amd64 \
+            CGO_CFLAGS="-mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0" \
+            MACOSX_DEPLOYMENT_TARGET="12.0" \
+            go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/key-sender-amd64 .
+          CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 \
+            CGO_CFLAGS="-mmacosx-version-min=12.0" CGO_LDFLAGS="-mmacosx-version-min=12.0" \
+            MACOSX_DEPLOYMENT_TARGET="12.0" \
+            go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o bin/key-sender-arm64 .
+          lipo -create -output bin/key-sender bin/key-sender-amd64 bin/key-sender-arm64
+          rm -f bin/key-sender-amd64 bin/key-sender-arm64
+          lipo -info bin/key-sender
+      - name: Assemble and ad-hoc sign app bundle
+        run: |
+          APP="bin/Key Sender.app"
+          rm -rf "$APP"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp bin/key-sender "$APP/Contents/MacOS/key-sender"
+          chmod +x "$APP/Contents/MacOS/key-sender"
+          cp build/darwin/icons.icns "$APP/Contents/Resources/icons.icns"
+          cp build/darwin/Info.plist "$APP/Contents/Info.plist"
+          xattr -cr "$APP"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+      - name: Create and verify DMG
+        run: |
+          STAGING="bin/dmg-staging"
+          rm -rf "$STAGING"
+          mkdir -p "$STAGING" out/mac/dmg
+          cp -R "bin/Key Sender.app" "$STAGING/"
+          ln -s /Applications "$STAGING/Applications"
+          hdiutil create -volname "Key Sender" -srcfolder "$STAGING" -ov -format UDZO \
+            out/mac/dmg/key-sender-macos-universal.dmg
+          hdiutil verify out/mac/dmg/key-sender-macos-universal.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: out/
+
+  release:
+    name: Publish GitHub Release
+    needs: [windows-nsis, linux-native, macos-universal]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+      - name: Flatten release assets
+        run: |
+          mkdir -p release-files
+          find release-artifacts -type f -exec cp {} release-files/ \;
+          ls -lh release-files/
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-files/*

@@ -10,7 +10,7 @@ info:
   productIdentifier: "io.github.abdullah_hamad_almousa.KeySender" # The unique product identifier
   description: "Lightweight desktop utility that sends F13-F24 key events to the focused window" # The application description
   copyright: "(c) 2026, Abdullah Hamad Almousa" # Copyright text
-  comments: "F13-F24 virtual keyboard sender for Windows and Linux" # Comments
+  comments: "F13-F24 virtual keyboard sender for Windows, Linux, and macOS" # Comments
   version: "0.1.0" # The application version
   # cfBundleIconName: "appicon" # The macOS icon name in Assets.car icon bundles (optional)
   #                               # Should match the name of your .icon file without the extension

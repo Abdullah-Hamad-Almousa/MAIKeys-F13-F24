@@ -34,9 +34,8 @@ func main() {
 		MinWidth:  420,
 		MinHeight: 480,
 		Mac: application.MacWindow{
-			InvisibleTitleBarHeight: 50,
-			Backdrop:                application.MacBackdropTranslucent,
-			TitleBar:                application.MacTitleBarHiddenInset,
+			Backdrop: application.MacBackdropTranslucent,
+			TitleBar: application.MacTitleBarDefault,
 		},
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",

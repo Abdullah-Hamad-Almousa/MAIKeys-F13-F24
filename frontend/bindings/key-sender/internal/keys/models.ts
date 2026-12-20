@@ -19,4 +19,5 @@ export interface StatusInfo {
     "Available": boolean;
     "Backend": string;
     "Message": string;
+    "UnsupportedKeys": string[] | null;
 }

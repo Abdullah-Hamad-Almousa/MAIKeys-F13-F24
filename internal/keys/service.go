@@ -24,9 +24,18 @@ func init() {
 
 // StatusInfo reports whether the platform key sender backend is ready.
 type StatusInfo struct {
-	Available bool
-	Backend   string
-	Message   string
+	Available       bool
+	Backend         string
+	Message         string
+	UnsupportedKeys []string
+}
+
+type readyChecker interface {
+	CheckReady() error
+}
+
+type keySupportReporter interface {
+	UnsupportedKeys() []string
 }
 
 // SendRequest configures a key send sequence.
@@ -133,10 +142,27 @@ func (s *KeyService) Status() StatusInfo {
 		}
 	}
 
+	var unsupported []string
+	if reporter, ok := sender.(keySupportReporter); ok {
+		unsupported = reporter.UnsupportedKeys()
+	}
+
+	if checker, ok := sender.(readyChecker); ok {
+		if err := checker.CheckReady(); err != nil {
+			return StatusInfo{
+				Available:       false,
+				Backend:         backendName,
+				Message:         err.Error(),
+				UnsupportedKeys: unsupported,
+			}
+		}
+	}
+
 	return StatusInfo{
-		Available: true,
-		Backend:   backendName,
-		Message:   "ready",
+		Available:       true,
+		Backend:         backendName,
+		Message:         "ready",
+		UnsupportedKeys: unsupported,
 	}
 }
 

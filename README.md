@@ -13,7 +13,7 @@ A lightweight desktop utility built with **Go**, **Wails v3**, and **Svelte 5** 
 ## Tech Stack
 
 - **Framework:** Wails `v3.1.0` (`github.com/wailsapp/wails/v3`, `@wailsio/runtime`)
-- **Backend:** Go (`1.26+` / `1.27`), `github.com/bendahl/uinput` `v1.7.0` (Linux), `user32.dll` `SendInput` (Windows)
+- **Backend:** Go (`1.26+` / `1.27`), `github.com/bendahl/uinput` `v1.7.0` (Linux), `user32.dll` `SendInput` (Windows), CoreGraphics `CGEventPost` (macOS)
 - **Frontend:** Svelte `5.61.0` (runes), Vite `8.4.3`, `@sveltejs/vite-plugin-svelte` `7.3.3`, `svelte-check` `4.8.0`, TypeScript `^6.0.3`
 
 > **Note on TypeScript version:** `frontend/package.json` pins `"typescript": "^6.0.3"` because `svelte-check@4.8.0` declares `peerDependencies.typescript` as `^5.0.0 || ^6.0.0 || ^7.1.0`, while `typescript@7.0.2` (the latest stable 7.x release) only exposes `./unstable/*` compiler subpaths and TypeScript `7.1.x` has no stable release yet.
@@ -58,10 +58,33 @@ If `/dev/uinput` is not loaded at all, load the kernel module:
 sudo modprobe uinput
 ```
 
+## macOS Installation (Unsigned / Ad-Hoc Signed Build)
+
+Pre-built universal (`amd64` + `arm64`) `.dmg` releases are built on GitHub Actions with **ad-hoc signing** (not notarized with an Apple Developer ID).
+
+1. Download `key-sender-macos-universal.dmg`, open it, and drag **Key Sender.app** into **Applications**.
+2. On first launch, macOS Gatekeeper will warn that the developer cannot be verified:
+   - **macOS 15 Sequoia and newer:** Attempt to open **Key Sender** once and dismiss the warning, then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+   - **Alternative (Terminal):** Remove the quarantine attribute before opening:
+     ```bash
+     xattr -cr "/Applications/Key Sender.app"
+     ```
+
+## macOS Accessibility Permission
+
+Synthesizing global keyboard events via CoreGraphics requires Accessibility permission:
+
+1. Open **System Settings → Privacy & Security → Accessibility**.
+2. Enable **Key Sender** (or click **+** and add `/Applications/Key Sender.app`).
+3. Return to Key Sender and click **Retry** (relaunch the app if macOS does not apply the change immediately).
+
+> **Note on updates:** Because ad-hoc builds generate a new code signature hash on each release, macOS may require toggling **Key Sender** off and back on (or removing and re-adding it) in **Accessibility** after upgrading.
+
 ## Cross-Platform Support
 
-- **Linux:** Uses `/dev/uinput` via `github.com/bendahl/uinput` (`"key-sender virtual keyboard"`). Works on both Wayland and X11.
-- **Windows:** Uses `user32.dll` (`SendInput` + `MapVirtualKeyW`) with virtual key codes `VK_F13` (`0x7C`) through `VK_F24` (`0x87`).
+- **Linux:** Uses `/dev/uinput` via `github.com/bendahl/uinput` (`"key-sender virtual keyboard"`). Supports `F13`–`F24` on both Wayland and X11.
+- **Windows:** Uses `user32.dll` (`SendInput` + `MapVirtualKeyW`) with virtual key codes `VK_F13` (`0x7C`) through `VK_F24` (`0x87`). Supports `F13`–`F24`.
+- **macOS:** Uses CoreGraphics (`CGEventCreateKeyboardEvent` + `CGEventPost` on `kCGHIDEventTap`) with `HIToolbox/Events.h` virtual keycodes `kVK_F13`–`kVK_F20`. Supports **`F13`–`F20` only** — macOS CoreGraphics does not define virtual keycodes for `F21`–`F24`, so those keys are disabled in the UI and rejected by the backend on macOS.
 - **Other OSes:** Compiles with an unsupported-OS stub so the UI and tests still build cleanly.
 
 ## Development & Building
@@ -101,3 +124,10 @@ sudo modprobe uinput
    Select the `"key-sender virtual keyboard"` device, trigger a key in the app, and observe `EV_KEY` `KEY_F13`..`KEY_F24` press (`value 1`) and release (`value 0`) events.
 3. **Desktop shortcut binding:**
    Open **Settings → Keyboard → Custom Shortcuts** in GNOME or KDE, click to record a new shortcut accelerator, then trigger `F13`–`F24` from Key Sender during the countdown to bind it directly.
+
+### macOS (`F13`–`F20`)
+
+1. **Karabiner-EventViewer:**
+   Open the **Main** tab in Karabiner-EventViewer, trigger a key (`F13`–`F20`) in Key Sender with a 3 s countdown, and confirm `key_down` and `key_up` events for `f13`–`f20` appear with no stray modifier flags.
+2. **System Settings shortcut binding:**
+   Open **System Settings → Keyboard → Keyboard Shortcuts**, click to record a shortcut, then trigger `F13`–`F20` from Key Sender during the countdown to confirm macOS binds it.
