@@ -108,12 +108,12 @@ jobs:
           node-version: '22'
       - name: Install wails3 CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+      - name: Build frontend and bindings
+        run: wails3 task common:build:frontend
       - name: Run Go vet and tests
         run: |
           go vet ./...
           go test -v ./...
-      - name: Build frontend and bindings
-        run: wails3 task common:build:frontend
       - name: Build universal Mach-O binary (amd64 + arm64)
         run: |
           mkdir -p bin
