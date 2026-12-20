@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"sync"
 	"time"
-
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 const (
@@ -16,11 +14,6 @@ const (
 	// EventSent is emitted after each key tap completes with the key name (string).
 	EventSent = "keysender:sent"
 )
-
-func init() {
-	application.RegisterEvent[int]("keysender:countdown")
-	application.RegisterEvent[string]("keysender:sent")
-}
 
 // StatusInfo reports whether the platform key sender backend is ready.
 type StatusInfo struct {
@@ -79,14 +72,16 @@ func newKeyServiceWithSender(sender Sender, initErr error, emit emitterFunc) *Ke
 	}
 }
 
-func defaultEmitter(name string, data any) {
-	if app := application.Get(); app != nil {
-		app.Event.Emit(name, data)
+func (s *KeyService) emitEvent(name string, data any) {
+	s.stateMu.Lock()
+	emit := s.emit
+	s.stateMu.Unlock()
+	if emit != nil {
+		emit(name, data)
 	}
 }
 
-// ServiceStartup initializes the platform Sender without failing application startup if backend access is unavailable.
-func (s *KeyService) ServiceStartup(ctx context.Context, _ application.ServiceOptions) error {
+func (s *KeyService) startup(ctx context.Context) error {
 	sender, err := newPlatformSender()
 
 	s.stateMu.Lock()
@@ -229,7 +224,7 @@ func (s *KeyService) Send(req SendRequest) error {
 		if err := sender.Tap(req.Key, hold); err != nil {
 			return err
 		}
-		s.emit(EventSent, req.Key)
+		s.emitEvent(EventSent, req.Key)
 
 		if i < req.Repeat-1 {
 			if err := sleepContext(ctx, interval); err != nil {
@@ -249,7 +244,7 @@ func (s *KeyService) runCountdown(ctx context.Context, delayMs int) error {
 	remainingMs := delayMs
 	for remainingMs > 0 {
 		remainingSec := (remainingMs + 999) / 1000
-		s.emit(EventCountdown, remainingSec)
+		s.emitEvent(EventCountdown, remainingSec)
 
 		stepMs := min(remainingMs, 1000)
 		if err := sleepContext(ctx, time.Duration(stepMs)*time.Millisecond); err != nil {
@@ -258,7 +253,7 @@ func (s *KeyService) runCountdown(ctx context.Context, delayMs int) error {
 		remainingMs -= stepMs
 	}
 
-	s.emit(EventCountdown, 0)
+	s.emitEvent(EventCountdown, 0)
 	return nil
 }
 

@@ -17,6 +17,7 @@ Grab the latest pre-built release for your platform:
 | **macOS** | Universal (`amd64` + `arm64`) | [DMG (.dmg)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-macos-universal.dmg) |
 | **Linux** | `amd64` / `x86_64` | [AppImage](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.AppImage) · [.deb](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-amd64.deb) · [.rpm](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.rpm) · [Arch](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.pkg.tar.zst) · [Flatpak](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-x86_64.flatpak) · [.tar.gz](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-amd64.tar.gz) |
 | **Linux** | `arm64` / `aarch64` | [AppImage](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.AppImage) · [.deb](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-arm64.deb) · [.rpm](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.rpm) · [Arch](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.pkg.tar.zst) · [Flatpak](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-aarch64.flatpak) · [.tar.gz](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-linux-arm64.tar.gz) |
+| **FreeBSD** | `amd64` | [.pkg](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-freebsd-amd64.pkg) · [.tar.gz](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest/download/key-sender-freebsd-amd64.tar.gz) |
 
 Looking for older versions? See **[All Releases / Older Versions](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases)**.
 
@@ -31,8 +32,8 @@ Looking for older versions? See **[All Releases / Older Versions](https://github
 
 ## Tech Stack
 
-- **Framework:** Wails `v3.1.0` (`github.com/wailsapp/wails/v3`, `@wailsio/runtime`)
-- **Backend:** Go (`1.26+` / `1.27`), `github.com/bendahl/uinput` `v1.7.0` (Linux), `user32.dll` `SendInput` (Windows), CoreGraphics `CGEventPost` (macOS)
+- **Framework:** Wails `v3.1.0` (`github.com/wailsapp/wails/v3`, `@wailsio/runtime`) on Windows/macOS/Linux; native GTK3 + WebKit2GTK 4.1 shell with loopback HTTP bridge on FreeBSD
+- **Backend:** Go (`1.26+` / `1.27`), `github.com/bendahl/uinput` `v1.7.0` (Linux), native FreeBSD `/dev/uinput` CGO ioctls (FreeBSD), `user32.dll` `SendInput` (Windows), CoreGraphics `CGEventPost` (macOS)
 - **Frontend:** Svelte `5.61.0` (runes), Vite `8.4.3`, `@sveltejs/vite-plugin-svelte` `7.3.3`, `svelte-check` `4.8.0`, TypeScript `^6.0.3`
 
 > **Note on TypeScript version:** `frontend/package.json` pins `"typescript": "^6.0.3"` because `svelte-check@4.8.0` declares `peerDependencies.typescript` as `^5.0.0 || ^6.0.0 || ^7.1.0`, while `typescript@7.0.2` (the latest stable 7.x release) only exposes `./unstable/*` compiler subpaths and TypeScript `7.1.x` has no stable release yet.
@@ -99,9 +100,38 @@ Synthesizing global keyboard events via CoreGraphics requires Accessibility perm
 
 > **Note on updates:** Because ad-hoc builds generate a new code signature hash on each release, macOS may require toggling **Key Sender** off and back on (or removing and re-adding it) in **Accessibility** after upgrading.
 
+## FreeBSD Installation & `/dev/uinput` Permissions
+
+Wails v3 does not natively target FreeBSD, so the FreeBSD `amd64` release uses a lightweight native **GTK3 + WebKit2GTK 4.1** shell embedding the same Svelte 5 UI with a native FreeBSD `/dev/uinput` (`evdev`) backend.
+
+1. **Install the package:**
+   ```sh
+   sudo pkg add key-sender-freebsd-amd64.pkg
+   ```
+   *(If using `key-sender-freebsd-amd64.tar.gz` instead, install runtime libraries first: `sudo pkg install gtk3 webkit2-gtk_41`.)*
+2. **Load the `uinput` kernel module:**
+   ```sh
+   sudo kldload uinput
+   sudo sysrc kld_list+=uinput
+   ```
+3. **Grant non-root access to `/dev/uinput`:**
+   Add the following to `/etc/devfs.rules`:
+   ```ini
+   [localrules=10]
+   add path 'uinput' mode 0660 group operator
+   ```
+   Then enable the ruleset, restart `devfs`, and add your user to `operator`:
+   ```sh
+   sudo sysrc devfs_system_ruleset="localrules"
+   sudo service devfs restart
+   sudo pw groupmod operator -m "$USER"
+   ```
+   *(Log out and log back in for the new group membership to take effect.)*
+
 ## Cross-Platform Support
 
 - **Linux:** Uses `/dev/uinput` via `github.com/bendahl/uinput` (`"key-sender virtual keyboard"`). Supports `F13`–`F24` on both Wayland and X11.
+- **FreeBSD:** Uses native FreeBSD `/dev/uinput` (`<dev/evdev/uinput.h>`) with a GTK3 + WebKit2GTK 4.1 shell embedding the Svelte 5 frontend. Supports `F13`–`F24` on both Wayland and X11.
 - **Windows:** Uses `user32.dll` (`SendInput` + `MapVirtualKeyW`) with virtual key codes `VK_F13` (`0x7C`) through `VK_F24` (`0x87`). Supports `F13`–`F24`.
 - **macOS:** Uses CoreGraphics (`CGEventCreateKeyboardEvent` + `CGEventPost` on `kCGHIDEventTap`) with `HIToolbox/Events.h` virtual keycodes `kVK_F13`–`kVK_F20`. Supports **`F13`–`F20` only** — macOS CoreGraphics does not define virtual keycodes for `F21`–`F24`, so those keys are disabled in the UI and rejected by the backend on macOS.
 - **Other OSes:** Compiles with an unsupported-OS stub so the UI and tests still build cleanly.

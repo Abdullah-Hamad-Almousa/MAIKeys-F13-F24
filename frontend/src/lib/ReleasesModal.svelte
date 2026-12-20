@@ -58,6 +58,12 @@
       } else {
         patterns = ['x86_64.AppImage', 'amd64.deb', 'x86_64.flatpak', 'x86_64.rpm', 'amd64.tar.gz'];
       }
+    } else if (os === 'freebsd') {
+      if (arch === 'arm64') {
+        patterns = ['freebsd-arm64.pkg', 'freebsd-arm64.tar.gz'];
+      } else {
+        patterns = ['freebsd-amd64.pkg', 'freebsd-amd64.tar.gz'];
+      }
     }
 
     for (const suffix of patterns) {

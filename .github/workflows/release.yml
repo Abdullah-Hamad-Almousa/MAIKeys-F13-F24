@@ -166,9 +166,142 @@ jobs:
           name: macos-universal
           path: out/
 
+  freebsd-amd64:
+    name: FreeBSD amd64 (GTK3 + WebKit2GTK 4.1)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Build frontend bundle
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          rm -rf node_modules
+      - name: Build and package in FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: '14'
+          usesh: true
+          sync: rsync
+          copyback: true
+          mem: 4096
+          cpu: 2
+          prepare: |
+            pkg install -y go pkgconf gtk3 webkit2-gtk_41
+          run: |
+            set -eu
+            export GOTOOLCHAIN=auto
+            export CGO_ENABLED=1
+
+            APP_VERSION="${{ env.APP_VERSION }}"
+            PKG_VERSION="${APP_VERSION#v}"
+            if [ -z "$PKG_VERSION" ]; then
+              PKG_VERSION="0.2.0"
+            fi
+
+            echo "Building Key Sender version=${PKG_VERSION} (APP_VERSION='${APP_VERSION}')"
+            go version
+            pkg-config --modversion gtk+-3.0 webkit2gtk-4.1
+
+            go vet ./...
+            go test -v ./...
+
+            LDFLAGS="-w -s"
+            if [ -n "$APP_VERSION" ]; then
+              LDFLAGS="$LDFLAGS -X key-sender/internal/keys.AppVersion=$APP_VERSION"
+            fi
+
+            mkdir -p bin out/freebsd/tar out/freebsd/pkg
+            go build -tags production -trimpath -buildvcs=false -ldflags="$LDFLAGS" -o bin/key-sender .
+            file bin/key-sender
+            ldd bin/key-sender
+
+            # Portable tar.gz archive
+            TAR_STAGE="/tmp/key-sender-freebsd-tar"
+            rm -rf "$TAR_STAGE"
+            mkdir -p "$TAR_STAGE"
+            cp bin/key-sender "$TAR_STAGE/key-sender"
+            cp build/freebsd/key-sender.desktop "$TAR_STAGE/key-sender.desktop"
+            cp build/appicon.png "$TAR_STAGE/key-sender.png"
+            cp build/freebsd/README-FreeBSD.txt "$TAR_STAGE/README-FreeBSD.txt"
+            tar -C "$TAR_STAGE" -czf out/freebsd/tar/key-sender-freebsd-amd64.tar.gz .
+
+            # Native FreeBSD .pkg archive
+            PKG_STAGE="/tmp/pkg-stage"
+            rm -rf "$PKG_STAGE"
+            mkdir -p \
+              "$PKG_STAGE/usr/local/bin" \
+              "$PKG_STAGE/usr/local/share/applications" \
+              "$PKG_STAGE/usr/local/share/icons/hicolor/128x128/apps"
+            cp bin/key-sender "$PKG_STAGE/usr/local/bin/key-sender"
+            chmod 755 "$PKG_STAGE/usr/local/bin/key-sender"
+            cp build/freebsd/key-sender.desktop "$PKG_STAGE/usr/local/share/applications/key-sender.desktop"
+            cp build/appicon.png "$PKG_STAGE/usr/local/share/icons/hicolor/128x128/apps/key-sender.png"
+
+            cat > "$PKG_STAGE/+MANIFEST" <<EOF
+            name: "key-sender"
+            version: "${PKG_VERSION}"
+            origin: "x11/key-sender"
+            comment: "Send F13-F24 virtual keyboard events to the focused window"
+            maintainer: "abdullahmlwork@gmail.com"
+            www: "https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24"
+            abi: "$(pkg config abi)"
+            arch: "$(pkg config abi)"
+            prefix: "/usr/local"
+            licenselogic: "single"
+            licenses: [MIT]
+            desc: <<EOD
+            Lightweight desktop utility that sends real F13-F24 key press and release
+            events via /dev/uinput to whichever window currently has focus.
+            EOD
+            deps: {
+            EOF
+            pkg query '  "%n": { origin: "%o", version: "%v" }' gtk3 webkit2-gtk_41 >> "$PKG_STAGE/+MANIFEST"
+            cat >> "$PKG_STAGE/+MANIFEST" <<'EOF'
+            }
+            messages: [
+              {
+                type: install
+                message: <<EOM
+            To send keys on FreeBSD, load the uinput kernel module:
+              sudo kldload uinput
+              sudo sysrc kld_list+=uinput
+
+            For non-root access to /dev/uinput, add to /etc/devfs.rules:
+              [localrules=10]
+              add path 'uinput' mode 0660 group operator
+            Then run:
+              sudo sysrc devfs_system_ruleset="localrules"
+              sudo service devfs restart
+              sudo pw groupmod operator -m <your-username>
+            EOM
+              }
+            ]
+            EOF
+
+            cat > /tmp/pkg-plist <<'EOF'
+            bin/key-sender
+            share/applications/key-sender.desktop
+            share/icons/hicolor/128x128/apps/key-sender.png
+            EOF
+
+            pkg create -M "$PKG_STAGE/+MANIFEST" -r "$PKG_STAGE" -p /tmp/pkg-plist -o out/freebsd/pkg
+            PKG_FILE="$(ls out/freebsd/pkg/key-sender-*.pkg | head -n 1)"
+            mv "$PKG_FILE" out/freebsd/pkg/key-sender-freebsd-amd64.pkg
+            pkg info -F out/freebsd/pkg/key-sender-freebsd-amd64.pkg
+            pkg info -l -F out/freebsd/pkg/key-sender-freebsd-amd64.pkg
+            ls -lh out/freebsd/tar out/freebsd/pkg
+      - uses: actions/upload-artifact@v7
+        with:
+          name: freebsd-amd64
+          path: out/
+
   release:
     name: Publish GitHub Release
-    needs: [windows-nsis, linux-native, macos-universal]
+    needs: [windows-nsis, linux-native, macos-universal, freebsd-amd64]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     permissions:

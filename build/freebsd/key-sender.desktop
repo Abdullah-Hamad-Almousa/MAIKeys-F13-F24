@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Key Sender
+Comment=Send F13–F24 virtual keyboard events to the focused window
+Exec=/usr/local/bin/key-sender
+Icon=key-sender
+Categories=Utility;
+Terminal=false
+StartupNotify=false

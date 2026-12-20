@@ -11,7 +11,7 @@ import (
 
 // AppVersion is the installed application version, optionally overridden at build time via:
 // -ldflags "-X key-sender/internal/keys.AppVersion=..."
-var AppVersion = "0.1.0"
+var AppVersion = "0.2.0"
 
 // ReleasesRepo is the GitHub owner/repo hosting release downloads.
 const ReleasesRepo = "Abdullah-Hamad-Almousa/Linux-Key-F13-F24"
@@ -70,7 +70,7 @@ func normalizeVersion(v string) string {
 	trimmed = strings.TrimPrefix(trimmed, "v")
 	trimmed = strings.TrimPrefix(trimmed, "V")
 	if trimmed == "" {
-		return "0.1.0"
+		return "0.2.0"
 	}
 	return trimmed
 }

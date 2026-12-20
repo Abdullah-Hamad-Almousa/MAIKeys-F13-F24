@@ -12,11 +12,11 @@
         <key>CFBundleIdentifier</key>
             <string>io.github.abdullah_hamad_almousa.KeySender</string>
         <key>CFBundleVersion</key>
-            <string>0.1.0</string>
+            <string>0.2.0</string>
         <key>CFBundleGetInfoString</key>
             <string>F13-F24 virtual keyboard sender for Windows, Linux, and macOS</string>
         <key>CFBundleShortVersionString</key>
-            <string>0.1.0</string>
+            <string>0.2.0</string>
         <key>CFBundleIconFile</key>
             <string>icons</string>
         <key>LSMinimumSystemVersion</key>
