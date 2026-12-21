@@ -24,6 +24,11 @@
   <url type="homepage">https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24</url>
   <url type="bugtracker">https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/issues</url>
   <releases>
+    <release version="0.2.1" date="2026-12-21">
+      <description>
+        <p>Rebranded to MAIKeys with the round app logo, grouped repeat-count runs in Recent Sends, and improved repeat indicator UX.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-20">
       <description>
         <p>Added native FreeBSD (amd64) desktop support using GTK3, WebKit2GTK 4.1, and /dev/uinput.</p>

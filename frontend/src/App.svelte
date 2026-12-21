@@ -35,7 +35,7 @@
   let recentLogs = $state<LogEntry[]>([]);
 
   let appInfo = $state<VersionInfo>({
-    Current: '0.2.0',
+    Current: '0.2.1',
     OS: '',
     Arch: '',
     RepoURL: FALLBACK_REPO_URL,

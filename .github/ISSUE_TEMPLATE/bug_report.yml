@@ -27,9 +27,9 @@ body:
     attributes:
       label: App version
       description: |
-        Click the version pill (e.g., `v0.2.0`) in the **top-right header** to open **Versions & Downloads**, which shows `Installed: vX.Y.Z · <os> / <arch>`.
+        Click the version pill (e.g., `v0.2.1`) in the **top-right header** to open **Versions & Downloads**, which shows `Installed: vX.Y.Z · <os> / <arch>`.
         *(There is no `--version` CLI flag. If built from source without `-ldflags`, note the commit/tag instead.)*
-      placeholder: "e.g., v0.2.0 (or commit hash if built from source)"
+      placeholder: "e.g., v0.2.1 (or commit hash if built from source)"
     validations:
       required: true
 

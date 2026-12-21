@@ -167,8 +167,8 @@ Wails v3 does not natively target FreeBSD, so the FreeBSD `amd64` release uses a
 GitHub Actions automatically builds installers for Windows, macOS, and Linux, injects the tag version into the app binary, and publishes a GitHub Release whenever you push a `v*` tag:
 
 ```bash
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
 ## Testing F13–F24 Output
