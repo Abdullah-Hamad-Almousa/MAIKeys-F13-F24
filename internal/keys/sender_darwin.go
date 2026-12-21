@@ -34,7 +34,7 @@ import (
 
 const backendName = "coregraphics"
 
-const accessibilityErrMsg = "Accessibility permission required. Enable Key Sender in System Settings → Privacy & Security → Accessibility, then click Retry (relaunch if macOS doesn't apply it immediately)."
+const accessibilityErrMsg = "Accessibility permission required. Enable MAIKeys in System Settings → Privacy & Security → Accessibility, then click Retry (relaunch if macOS doesn't apply it immediately)."
 
 // darwinKeyMap maps extended function keys supported by macOS CoreGraphics
 // (HIToolbox/Events.h kVK_F13–kVK_F20 virtual keycodes).

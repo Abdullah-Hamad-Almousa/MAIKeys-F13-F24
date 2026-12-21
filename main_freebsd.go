@@ -206,7 +206,7 @@ func main() {
 
 	cURL := C.CString(origin + "/")
 	defer C.free(unsafe.Pointer(cURL))
-	cTitle := C.CString("Key Sender F13–F24")
+	cTitle := C.CString("MAIKeys F13–F24")
 	defer C.free(unsafe.Pointer(cTitle))
 
 	var iconPtr *C.uchar

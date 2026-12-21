@@ -4,9 +4,9 @@
         <key>CFBundlePackageType</key>
             <string>APPL</string>
         <key>CFBundleName</key>
-            <string>Key Sender</string>
+            <string>MAIKeys</string>
         <key>CFBundleDisplayName</key>
-            <string>Key Sender</string>
+            <string>MAIKeys</string>
         <key>CFBundleExecutable</key>
             <string>key-sender</string>
         <key>CFBundleIdentifier</key>

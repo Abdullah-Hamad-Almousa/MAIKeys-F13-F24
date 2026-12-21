@@ -10,7 +10,7 @@
 			"CompanyName": "Abdullah Hamad Almousa",
 			"FileDescription": "Lightweight desktop utility that sends F13-F24 key events to the focused window",
 			"LegalCopyright": "(c) 2026, Abdullah Hamad Almousa",
-			"ProductName": "Key Sender",
+			"ProductName": "MAIKeys",
 			"Comments": "F13-F24 virtual keyboard sender for Windows and Linux"
 		}
 	}

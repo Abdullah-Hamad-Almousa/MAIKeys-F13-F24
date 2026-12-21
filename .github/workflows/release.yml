@@ -141,7 +141,7 @@ jobs:
           lipo -info bin/key-sender
       - name: Assemble and ad-hoc sign app bundle
         run: |
-          APP="bin/Key Sender.app"
+          APP="bin/MAIKeys.app"
           rm -rf "$APP"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
           cp bin/key-sender "$APP/Contents/MacOS/key-sender"
@@ -156,9 +156,9 @@ jobs:
           STAGING="bin/dmg-staging"
           rm -rf "$STAGING"
           mkdir -p "$STAGING" out/mac/dmg
-          cp -R "bin/Key Sender.app" "$STAGING/"
+          cp -R "bin/MAIKeys.app" "$STAGING/"
           ln -s /Applications "$STAGING/Applications"
-          hdiutil create -volname "Key Sender" -srcfolder "$STAGING" -ov -format UDZO \
+          hdiutil create -volname "MAIKeys" -srcfolder "$STAGING" -ov -format UDZO \
             out/mac/dmg/key-sender-macos-universal.dmg
           hdiutil verify out/mac/dmg/key-sender-macos-universal.dmg
       - uses: actions/upload-artifact@v7
@@ -202,7 +202,7 @@ jobs:
               PKG_VERSION="0.2.0"
             fi
 
-            echo "Building Key Sender version=${PKG_VERSION} (APP_VERSION='${APP_VERSION}')"
+            echo "Building MAIKeys version=${PKG_VERSION} (APP_VERSION='${APP_VERSION}')"
             go version
             pkg-config --modversion gtk+-3.0 webkit2gtk-4.1
 

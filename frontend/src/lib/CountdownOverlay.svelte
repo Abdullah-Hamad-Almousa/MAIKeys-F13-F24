@@ -3,6 +3,7 @@
     activeKey: string;
     remainingSeconds: number;
     cancelling?: boolean;
+    repeatCount?: number;
     onCancel: () => void;
   }
 
@@ -10,13 +11,14 @@
     activeKey,
     remainingSeconds,
     cancelling = false,
+    repeatCount = 1,
     onCancel,
   }: Props = $props();
 </script>
 
 <div class="overlay" role="dialog" aria-modal="true" aria-label="Key send countdown">
   <div class="overlay-card">
-    <div class="key-badge">{activeKey}</div>
+    <div class="key-badge">{activeKey}{#if repeatCount > 1} ×{repeatCount}{/if}</div>
 
     {#if remainingSeconds > 0}
       <div class="countdown-num">{remainingSeconds}</div>
@@ -26,7 +28,11 @@
       </p>
     {:else}
       <div class="countdown-sending">Sending…</div>
-      <p class="countdown-hint">Injecting {activeKey} key press</p>
+      <p class="countdown-hint">
+        {repeatCount > 1
+          ? `Injecting ${activeKey} ×${repeatCount} key presses`
+          : `Injecting ${activeKey} key press`}
+      </p>
     {/if}
 
     <button

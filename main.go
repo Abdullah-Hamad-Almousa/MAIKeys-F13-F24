@@ -30,7 +30,7 @@ func main() {
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:     "Key Sender F13–F24",
+		Title:     "MAIKeys F13–F24",
 		Width:     520,
 		Height:    560,
 		MinWidth:  420,

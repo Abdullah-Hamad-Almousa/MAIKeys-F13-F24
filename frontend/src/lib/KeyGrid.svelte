@@ -4,6 +4,7 @@
     unsupportedKeys?: readonly string[];
     disabled?: boolean;
     activeKey?: string | null;
+    repeatCount?: number;
     onSend: (key: string) => void;
   }
 
@@ -12,6 +13,7 @@
     unsupportedKeys = [],
     disabled = false,
     activeKey = null,
+    repeatCount = 1,
     onSend,
   }: Props = $props();
 
@@ -34,7 +36,7 @@
         aria-label={isUnsupported ? `${keyName} (not supported)` : `Send ${keyName}`}
       >
         <span class="key-label">{keyName}</span>
-        <span class="key-sub">{isUnsupported ? 'N/A' : isActive ? 'Active' : 'Send'}</span>
+        <span class="key-sub">{isUnsupported ? 'N/A' : isActive ? 'Active' : repeatCount > 1 ? `Send ×${repeatCount}` : 'Send'}</span>
       </button>
     {/each}
   </div>

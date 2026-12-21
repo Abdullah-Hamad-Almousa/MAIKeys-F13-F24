@@ -50,7 +50,8 @@
   ): void {
     const input = event.currentTarget as HTMLInputElement;
     const limits = SETTING_LIMITS[field];
-    const clamped = clampInt(input.value, limits.min, limits.max, limits.default);
+    const raw = input.value.trim() === '' ? limits.default : input.value;
+    const clamped = clampInt(raw, limits.min, limits.max, limits.default);
     input.value = String(clamped);
     updateField(field, clamped);
   }

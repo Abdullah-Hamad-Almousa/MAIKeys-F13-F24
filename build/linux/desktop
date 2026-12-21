@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A key-sender application
+Name=MAIKeys
+Comment=Send F13–F24 virtual keyboard events to the focused window
 # The Exec line includes %u to pass the URL to the application
 Exec=/usr/local/bin/key-sender %u
 Terminal=false

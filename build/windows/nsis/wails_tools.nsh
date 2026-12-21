@@ -11,7 +11,7 @@
     !define INFO_COMPANYNAME "Abdullah Hamad Almousa"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "Key Sender"
+    !define INFO_PRODUCTNAME "MAIKeys"
 !endif
 !ifndef INFO_PRODUCTVERSION
     !define INFO_PRODUCTVERSION "0.2.0"

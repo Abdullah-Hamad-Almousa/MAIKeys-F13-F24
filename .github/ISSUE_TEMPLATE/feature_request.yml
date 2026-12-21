@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for suggesting an improvement to **Key Sender (F13–F24)**!
+        Thanks for suggesting an improvement to **MAIKeys (F13–F24)**!
 
         Please search existing issues first to avoid duplicates. Note that on **macOS**, CoreGraphics only defines virtual keycodes for **F13–F20** (`F21`–`F24` are disabled by platform API limits).
 
@@ -49,7 +49,7 @@ body:
     id: components
     attributes:
       label: Affected components
-      description: Select the area(s) of Key Sender this relates to (optional).
+      description: Select the area(s) of MAIKeys this relates to (optional).
       multiple: true
       options:
         - Key grid & key set (F13–F24 / other keys)

@@ -6,7 +6,7 @@ version: '3'
 # This information is used to generate the build assets.
 info:
   companyName: "Abdullah Hamad Almousa" # The name of the company
-  productName: "Key Sender" # The name of the application
+  productName: "MAIKeys" # The name of the application
   productIdentifier: "io.github.abdullah_hamad_almousa.KeySender" # The unique product identifier
   description: "Lightweight desktop utility that sends F13-F24 key events to the focused window" # The application description
   copyright: "(c) 2026, Abdullah Hamad Almousa" # Copyright text

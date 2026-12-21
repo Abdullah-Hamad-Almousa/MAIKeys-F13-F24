@@ -1,12 +1,12 @@
 name: Bug report
-description: Report a crash, key-sending failure, UI defect, or packaging/install issue in Key Sender
+description: Report a crash, key-sending failure, UI defect, or packaging/install issue in MAIKeys
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug in **Key Sender (F13–F24)**!
+        Thanks for reporting a bug in **MAIKeys (F13–F24)**!
 
         Before filing, please note:
         - **macOS (`F21`–`F24`)**: macOS CoreGraphics only defines virtual keycodes for **`F13`–`F20`**. `F21`–`F24` are intentionally disabled in the UI and rejected by the backend on macOS.
@@ -123,7 +123,7 @@ body:
       label: Steps to reproduce
       description: "Describe the exact steps, including which key (`F13`–`F24`) and settings (delay, repeat, interval, hold, Always on Top) you used."
       placeholder: |
-        1. Launch Key Sender.
+        1. Launch MAIKeys.
         2. Set delay to 3s, repeat to 1, hold to 50ms.
         3. Click `F13` and focus <target window>.
         4. Observe...
@@ -151,7 +151,7 @@ body:
     attributes:
       label: Status message, errors, or terminal/diagnostic output
       description: |
-        Key Sender does **not** write a log file on disk and has no `--debug` flag. Please paste any relevant output from:
+        MAIKeys does **not** write a log file on disk and has no `--debug` flag. Please paste any relevant output from:
         - The **backend status bar** / error banner or **Recent Sends** panel
         - Terminal stdout/stderr (e.g., running `/usr/local/bin/key-sender`, `./key-sender-*.AppImage`, or `flatpak run io.github.abdullah_hamad_almousa.KeySender`)
         - Optional event checks from the README: `wev` (Wayland), `sudo evtest` (Linux), or `Karabiner-EventViewer` (macOS)

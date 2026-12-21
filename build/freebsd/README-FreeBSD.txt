@@ -1,4 +1,4 @@
-Key Sender (F13-F24) for FreeBSD (amd64)
+MAIKeys (F13-F24) for FreeBSD (amd64)
 =========================================
 
 1. Runtime packages (if using the .tar.gz archive):

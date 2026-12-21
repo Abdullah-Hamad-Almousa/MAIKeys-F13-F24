@@ -47,7 +47,17 @@
   let releasesLoaded = $state(false);
   let releasesError = $state('');
 
+  interface ActiveRunState {
+    logId: string | null;
+    key: string;
+    expected: number;
+    received: number;
+    settled: boolean;
+  }
+
   let logSeq = 0;
+  let activeRun: ActiveRunState | null = null;
+  let activeRunRepeat = $state(1);
 
   let buttonsDisabled = $derived(isSending || backendStatus.loading || !backendStatus.available);
   let hasUpdate = $derived.by(() => {
@@ -71,14 +81,16 @@
     });
   }
 
-  function pushLog(entry: Omit<LogEntry, 'id' | 'timestamp'>): void {
+  function pushLog(entry: Omit<LogEntry, 'id' | 'timestamp'>): string {
     logSeq += 1;
+    const id = `${Date.now()}-${logSeq}`;
     const item: LogEntry = {
-      id: `${Date.now()}-${logSeq}`,
+      id,
       timestamp: formatTimestamp(new Date()),
       ...entry,
     };
     recentLogs = [item, ...recentLogs].slice(0, 10);
+    return id;
   }
 
   function extractErrorMessage(err: unknown): string {
@@ -144,18 +156,31 @@
   async function handleSend(key: string): Promise<void> {
     if (buttonsDisabled) return;
 
+    const repeat = settings.repeatCount;
+    const run: ActiveRunState = {
+      logId: null,
+      key,
+      expected: repeat,
+      received: 0,
+      settled: false,
+    };
+
     sendError = '';
     cancelRequested = false;
     cancelling = false;
     activeKey = key;
+    activeRunRepeat = repeat;
+    activeRun = run;
     remainingSeconds = settings.delaySeconds;
     isSending = true;
+
+    let endedAbnormally = false;
 
     try {
       await KeyService.Send({
         Key: key,
         DelayMs: settings.delaySeconds * 1000,
-        Repeat: settings.repeatCount,
+        Repeat: repeat,
         IntervalMs: settings.intervalMs,
         HoldMs: settings.holdMs,
       });
@@ -166,21 +191,40 @@
         msg.toLowerCase().includes('canceled') ||
         msg.toLowerCase().includes('cancelled');
 
+      endedAbnormally = true;
+
       if (!wasCanceled) {
         sendError = msg;
-        pushLog({
-          key,
-          repeatCount: 1,
-          ok: false,
-          error: msg,
-        });
+        const idx =
+          activeRun === run && run.logId
+            ? recentLogs.findIndex((e) => e.id === run.logId)
+            : -1;
+        if (idx !== -1) {
+          recentLogs = recentLogs.map((e, i) =>
+            i === idx ? { ...e, ok: false, error: msg } : e,
+          );
+        } else {
+          pushLog({
+            key,
+            repeatCount: 1,
+            ok: false,
+            error: msg,
+          });
+        }
       }
     } finally {
       isSending = false;
       activeKey = null;
+      activeRunRepeat = 1;
       remainingSeconds = 0;
       cancelling = false;
       cancelRequested = false;
+      if (activeRun === run) {
+        run.settled = true;
+        if (endedAbnormally || run.received >= run.expected) {
+          activeRun = null;
+        }
+      }
     }
   }
 
@@ -239,6 +283,7 @@
   }
 
   function handleClearLog(): void {
+    activeRun = null;
     recentLogs = [];
   }
 
@@ -250,13 +295,36 @@
     });
 
     const offSent = Events.On(KeysenderSent, (ev) => {
-      if (typeof ev.data === 'string' && ev.data.length > 0) {
-        pushLog({
-          key: ev.data,
-          repeatCount: 1,
-          ok: true,
-        });
+      if (typeof ev.data !== 'string' || ev.data.length === 0) return;
+
+      const key = ev.data;
+      const run = activeRun;
+      if (run && run.key === key && run.received < run.expected) {
+        run.received += 1;
+        const now = formatTimestamp(new Date());
+        const idx = run.logId ? recentLogs.findIndex((e) => e.id === run.logId) : -1;
+        if (idx !== -1) {
+          recentLogs = recentLogs.map((e, i) =>
+            i === idx ? { ...e, repeatCount: run.received, timestamp: now } : e,
+          );
+        } else {
+          run.logId = pushLog({
+            key,
+            repeatCount: run.received,
+            ok: true,
+          });
+        }
+        if (run.settled && run.received >= run.expected) {
+          activeRun = null;
+        }
+        return;
       }
+
+      pushLog({
+        key,
+        repeatCount: 1,
+        ok: true,
+      });
     });
 
     void loadKeys();
@@ -276,9 +344,12 @@
 
 <main class="app-shell">
   <header class="app-header">
-    <div class="title-block">
-      <h1>Key Sender</h1>
-      <p class="subtitle">Send extended function keys (F13–F24) to the focused window</p>
+    <div class="app-brand">
+      <img class="app-logo" src="/maikeys-logo.png" alt="MAIKeys" width="36" height="36" />
+      <div class="title-block">
+        <h1>MAIKeys</h1>
+        <p class="subtitle">Send extended function keys (F13–F24) to the focused window</p>
+      </div>
     </div>
     <div class="header-actions">
       <button
@@ -318,6 +389,7 @@
     unsupportedKeys={backendStatus.unsupportedKeys}
     disabled={buttonsDisabled}
     {activeKey}
+    repeatCount={settings.repeatCount}
     onSend={handleSend}
   />
 
@@ -336,6 +408,7 @@
     {activeKey}
     {remainingSeconds}
     {cancelling}
+    repeatCount={activeRunRepeat}
     onCancel={handleCancel}
   />
 {/if}
@@ -368,6 +441,22 @@
     gap: 12px;
     padding: 2px 2px 4px;
     --wails-draggable: drag;
+  }
+
+  .app-brand {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-logo {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--border-strong);
   }
 
   .title-block {

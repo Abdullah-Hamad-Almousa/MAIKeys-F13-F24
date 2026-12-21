@@ -1,4 +1,4 @@
-# Key Sender (F13–F24)
+# MAIKeys (F13–F24)
 
 [![Latest Release](https://img.shields.io/github/v/release/Abdullah-Hamad-Almousa/Linux-Key-F13-F24?label=Release)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest)
 [![Release Workflow](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml/badge.svg)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml)
@@ -82,12 +82,12 @@ sudo modprobe uinput
 
 Pre-built universal (`amd64` + `arm64`) `.dmg` releases are built on GitHub Actions with **ad-hoc signing** (not notarized with an Apple Developer ID).
 
-1. Download `key-sender-macos-universal.dmg`, open it, and drag **Key Sender.app** into **Applications**.
+1. Download `key-sender-macos-universal.dmg`, open it, and drag **MAIKeys.app** into **Applications**.
 2. On first launch, macOS Gatekeeper will warn that the developer cannot be verified:
-   - **macOS 15 Sequoia and newer:** Attempt to open **Key Sender** once and dismiss the warning, then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+   - **macOS 15 Sequoia and newer:** Attempt to open **MAIKeys** once and dismiss the warning, then open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
    - **Alternative (Terminal):** Remove the quarantine attribute before opening:
      ```bash
-     xattr -cr "/Applications/Key Sender.app"
+     xattr -cr "/Applications/MAIKeys.app"
      ```
 
 ## macOS Accessibility Permission
@@ -95,10 +95,10 @@ Pre-built universal (`amd64` + `arm64`) `.dmg` releases are built on GitHub Acti
 Synthesizing global keyboard events via CoreGraphics requires Accessibility permission:
 
 1. Open **System Settings → Privacy & Security → Accessibility**.
-2. Enable **Key Sender** (or click **+** and add `/Applications/Key Sender.app`).
-3. Return to Key Sender and click **Retry** (relaunch the app if macOS does not apply the change immediately).
+2. Enable **MAIKeys** (or click **+** and add `/Applications/MAIKeys.app`).
+3. Return to MAIKeys and click **Retry** (relaunch the app if macOS does not apply the change immediately).
 
-> **Note on updates:** Because ad-hoc builds generate a new code signature hash on each release, macOS may require toggling **Key Sender** off and back on (or removing and re-adding it) in **Accessibility** after upgrading.
+> **Note on updates:** Because ad-hoc builds generate a new code signature hash on each release, macOS may require toggling **MAIKeys** off and back on (or removing and re-adding it) in **Accessibility** after upgrading.
 
 ## FreeBSD Installation & `/dev/uinput` Permissions
 
@@ -174,18 +174,18 @@ git push origin v0.2.0
 ## Testing F13–F24 Output
 
 1. **Wayland (`wev`):**
-   Run `wev` in a terminal, click a key (e.g., `F13`) in Key Sender, and focus the `wev` window before the countdown reaches zero. `wev` will print the `wl_keyboard::key` event with keysym `XF86Tools` / `F13`–`F24`.
+   Run `wev` in a terminal, click a key (e.g., `F13`) in MAIKeys, and focus the `wev` window before the countdown reaches zero. `wev` will print the `wl_keyboard::key` event with keysym `XF86Tools` / `F13`–`F24`.
 2. **Kernel input events (`evtest`):**
    ```bash
    sudo evtest
    ```
    Select the `"key-sender virtual keyboard"` device, trigger a key in the app, and observe `EV_KEY` `KEY_F13`..`KEY_F24` press (`value 1`) and release (`value 0`) events.
 3. **Desktop shortcut binding:**
-   Open **Settings → Keyboard → Custom Shortcuts** in GNOME or KDE, click to record a new shortcut accelerator, then trigger `F13`–`F24` from Key Sender during the countdown to bind it directly.
+   Open **Settings → Keyboard → Custom Shortcuts** in GNOME or KDE, click to record a new shortcut accelerator, then trigger `F13`–`F24` from MAIKeys during the countdown to bind it directly.
 
 ### macOS (`F13`–`F20`)
 
 1. **Karabiner-EventViewer:**
-   Open the **Main** tab in Karabiner-EventViewer, trigger a key (`F13`–`F20`) in Key Sender with a 3 s countdown, and confirm `key_down` and `key_up` events for `f13`–`f20` appear with no stray modifier flags.
+   Open the **Main** tab in Karabiner-EventViewer, trigger a key (`F13`–`F20`) in MAIKeys with a 3 s countdown, and confirm `key_down` and `key_up` events for `f13`–`f20` appear with no stray modifier flags.
 2. **System Settings shortcut binding:**
-   Open **System Settings → Keyboard → Keyboard Shortcuts**, click to record a shortcut, then trigger `F13`–`F20` from Key Sender during the countdown to confirm macOS binds it.
+   Open **System Settings → Keyboard → Keyboard Shortcuts**, click to record a shortcut, then trigger `F13`–`F20` from MAIKeys during the countdown to confirm macOS binds it.
