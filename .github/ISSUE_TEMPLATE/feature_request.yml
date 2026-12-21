@@ -1,0 +1,93 @@
+name: Feature request
+description: Suggest an improvement, new capability, or platform/packaging enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement to **Key Sender (F13–F24)**!
+
+        Please search existing issues first to avoid duplicates. Note that on **macOS**, CoreGraphics only defines virtual keycodes for **F13–F20** (`F21`–`F24` are disabled by platform API limits).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve, or what workflow would this improve?
+      placeholder: e.g., I want to trigger F13–F24 from a script or need a specific package format for my distro...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature, behavior, or packaging/platform addition you would like to see.
+      placeholder: Describe how this should work from a user's perspective...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Affected platforms
+      description: Select any platforms relevant to this request (optional).
+      multiple: true
+      options:
+        - All platforms
+        - Linux (Wayland)
+        - Linux (X11)
+        - Windows
+        - macOS
+        - FreeBSD
+        - New platform / architecture (specify in Additional context)
+    validations:
+      required: false
+
+  - type: dropdown
+    id: components
+    attributes:
+      label: Affected components
+      description: Select the area(s) of Key Sender this relates to (optional).
+      multiple: true
+      options:
+        - Key grid & key set (F13–F24 / other keys)
+        - Send controls (delay, repeat, interval, hold)
+        - UI / UX (settings, status bar, recent log, Always on Top)
+        - Versions & downloads dialog
+        - Linux backend (/dev/uinput)
+        - FreeBSD backend (/dev/uinput + GTK3 bridge)
+        - Windows backend (SendInput)
+        - macOS backend (CoreGraphics)
+        - Packaging / installers / CI releases
+        - Documentation
+        - Not sure
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds, existing settings, or alternative tools you have considered or tried.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add screenshots, mockups, target app/compositor details, or links to upstream docs (e.g., for new architectures or packaging formats).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Willingness to contribute / test
+      description: Completely optional — helps maintainers plan follow-up.
+      options:
+        - label: I can test a build or pull request on my platform
+        - label: I am willing to submit a pull request for this feature
+        - label: I can help with documentation or packaging verification

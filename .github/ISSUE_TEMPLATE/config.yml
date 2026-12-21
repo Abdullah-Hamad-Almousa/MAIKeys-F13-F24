@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Platform Setup & Troubleshooting (README)
+    url: https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24#readme
+    about: Linux & FreeBSD /dev/uinput setup, macOS Gatekeeper & Accessibility steps, and testing with wev, evtest, or Karabiner-EventViewer.
+  - name: Releases & Downloads
+    url: https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases
+    about: Download the latest pre-built installers/packages and view release notes for all supported platforms.

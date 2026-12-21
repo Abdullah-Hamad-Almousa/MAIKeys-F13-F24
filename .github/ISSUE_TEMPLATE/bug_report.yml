@@ -1,0 +1,169 @@
+name: Bug report
+description: Report a crash, key-sending failure, UI defect, or packaging/install issue in Key Sender
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug in **Key Sender (F13–F24)**!
+
+        Before filing, please note:
+        - **macOS (`F21`–`F24`)**: macOS CoreGraphics only defines virtual keycodes for **`F13`–`F20`**. `F21`–`F24` are intentionally disabled in the UI and rejected by the backend on macOS.
+        - **Setup & permissions**: Linux/FreeBSD require `/dev/uinput` access, and macOS requires Gatekeeper bypass + Accessibility permission. See the [README](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24#readme) for setup steps.
+
+  - type: checkboxes
+    id: pre-checks
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I searched existing issues to confirm this is not a duplicate.
+          required: true
+        - label: I checked whether a newer build is available on [Releases](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases).
+          required: false
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: |
+        Click the version pill (e.g., `v0.2.0`) in the **top-right header** to open **Versions & Downloads**, which shows `Installed: vX.Y.Z · <os> / <arch>`.
+        *(There is no `--version` CLI flag. If built from source without `-ldflags`, note the commit/tag instead.)*
+      placeholder: "e.g., v0.2.0 (or commit hash if built from source)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux
+        - FreeBSD
+        - Windows
+        - macOS
+        - Other / unsupported OS
+    validations:
+      required: true
+
+  - type: dropdown
+    id: arch
+    attributes:
+      label: Architecture
+      description: "Shown next to your version in the **Versions & Downloads** dialog (`<os> / <arch>`)."
+      options:
+        - amd64 / x86_64 (64-bit Intel/AMD)
+        - arm64 / aarch64 (Apple Silicon / ARM64)
+        - Other (built from source)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: display-backend
+    attributes:
+      label: Display environment / key-sending backend
+      description: "The active backend name is shown in the status bar at the top of the window (e.g., `Ready · uinput`)."
+      options:
+        - Linux — Wayland (uinput)
+        - Linux — X11 (uinput)
+        - Linux — Wayland with XWayland target app (uinput)
+        - FreeBSD — Wayland (uinput, GTK3 + WebKit2GTK 4.1)
+        - FreeBSD — X11 (uinput, GTK3 + WebKit2GTK 4.1)
+        - Windows — SendInput (user32.dll)
+        - macOS — CoreGraphics (CGEventPost)
+        - Unknown / not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-format
+    attributes:
+      label: Install / package format
+      options:
+        - Linux — AppImage (.AppImage)
+        - Linux — Debian/Ubuntu (.deb)
+        - Linux — RPM (.rpm)
+        - Linux — Arch (.pkg.tar.zst)
+        - Linux — Flatpak (.flatpak)
+        - Linux — Tarball (.tar.gz)
+        - FreeBSD — Package (.pkg)
+        - FreeBSD — Tarball (.tar.gz)
+        - Windows — NSIS Installer (.exe)
+        - macOS — Universal DMG (.dmg)
+        - Built from source (wails3 dev / wails3 build / go build)
+        - Other (please describe below)
+    validations:
+      required: true
+
+  - type: input
+    id: platform-details
+    attributes:
+      label: OS version, desktop environment / compositor, and target app
+      description: "Include your OS/distro version, compositor/WM (e.g., GNOME, KDE, Sway, Hyprland), and which app should receive the key."
+      placeholder: "e.g., Ubuntu 24.04, GNOME 46 (Wayland), OBS Studio — or FreeBSD 14.2, X11 — or macOS 15.3"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: permissions-setup
+    attributes:
+      label: Platform permissions & setup checks
+      description: "Check any items that apply to your platform (leave unrelated OS items unchecked)."
+      options:
+        - label: "Linux: `uinput` module loaded (`sudo modprobe uinput`) and non-root `/dev/uinput` access configured (udev `uaccess` rule or `input` group)."
+        - label: "Linux (Flatpak): Host udev rule for `/dev/uinput` is configured manually (Flatpak cannot install host udev rules)."
+        - label: "FreeBSD: `uinput` module loaded (`kldload uinput`), `/etc/devfs.rules` grants `operator` group access to `uinput`, and for `.tar.gz`, `gtk3` + `webkit2-gtk_41` are installed."
+        - label: "macOS: Gatekeeper warning bypassed (`Open Anyway` or `xattr -cr`) and Accessibility permission enabled (re-toggled/re-added after upgrading the ad-hoc build)."
+        - label: "Windows: Checked whether the target window runs as Administrator (non-elevated `SendInput` cannot target elevated windows)."
+        - label: "Not applicable / issue happens before launch or during install/packaging."
+
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Steps to reproduce
+      description: "Describe the exact steps, including which key (`F13`–`F24`) and settings (delay, repeat, interval, hold, Always on Top) you used."
+      placeholder: |
+        1. Launch Key Sender.
+        2. Set delay to 3s, repeat to 1, hold to 50ms.
+        3. Click `F13` and focus <target window>.
+        4. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: "What did you expect to happen?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      description: "What actually happened?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Status message, errors, or terminal/diagnostic output
+      description: |
+        Key Sender does **not** write a log file on disk and has no `--debug` flag. Please paste any relevant output from:
+        - The **backend status bar** / error banner or **Recent Sends** panel
+        - Terminal stdout/stderr (e.g., running `/usr/local/bin/key-sender`, `./key-sender-*.AppImage`, or `flatpak run io.github.abdullah_hamad_almousa.KeySender`)
+        - Optional event checks from the README: `wev` (Wayland), `sudo evtest` (Linux), or `Karabiner-EventViewer` (macOS)
+      placeholder: "Paste exact error messages or terminal output here..."
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Screenshots & additional context
+      description: "Drag and drop screenshots or screen recordings here, and add any extra details (e.g., keyboard layout, VM/remote desktop, Flatpak overrides)."
+    validations:
+      required: false
