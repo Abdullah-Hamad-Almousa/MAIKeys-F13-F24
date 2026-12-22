@@ -189,3 +189,9 @@ git push origin v0.2.1
    Open the **Main** tab in Karabiner-EventViewer, trigger a key (`F13`–`F20`) in MAIKeys with a 3 s countdown, and confirm `key_down` and `key_up` events for `f13`–`f20` appear with no stray modifier flags.
 2. **System Settings shortcut binding:**
    Open **System Settings → Keyboard → Keyboard Shortcuts**, click to record a shortcut, then trigger `F13`–`F20` from MAIKeys during the countdown to confirm macOS binds it.
+
+## License
+
+Copyright © 2026 Abdullah Hamad Almousa. All rights reserved.
+
+See [LICENSE](LICENSE) for details.

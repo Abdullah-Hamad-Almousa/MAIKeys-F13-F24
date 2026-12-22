@@ -252,7 +252,7 @@ jobs:
             arch: "$(pkg config abi)"
             prefix: "/usr/local"
             licenselogic: "single"
-            licenses: [MIT]
+            licenses: ["Proprietary"]
             desc: <<EOD
             Lightweight desktop utility that sends real F13-F24 key press and release
             events via /dev/uinput to whichever window currently has focus.

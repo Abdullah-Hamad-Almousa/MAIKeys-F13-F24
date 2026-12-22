@@ -4,7 +4,7 @@
   <name>MAIKeys</name>
   <summary>Send F13-F24 key events to the focused window</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>LicenseRef-proprietary</project_license>
   <developer id="io.github.abdullah_hamad_almousa">
     <name>Abdullah Hamad Almousa</name>
   </developer>
