@@ -22,9 +22,11 @@ func TestMethodIDsMatchGeneratedBindings(t *testing.T) {
 	}{
 		{"AppInfo", idAppInfo, 1161177624},
 		{"Cancel", idCancel, 707248483},
+		{"GetAutostart", idGetAutostart, 1052675472},
 		{"Keys", idKeys, 3556539381},
 		{"Releases", idReleases, 2288950255},
 		{"Send", idSend, 3608653447},
+		{"SetAutostart", idSetAutostart, 3918348444},
 		{"Status", idStatus, 1352106583},
 	}
 	for _, tc := range cases {
@@ -86,6 +88,20 @@ func TestHandlerRuntimeEndpointsAndStaticAssets(t *testing.T) {
 	})
 	if forbRec.Code != http.StatusForbidden {
 		t.Fatalf("mismatched Origin status = %d, want 403", forbRec.Code)
+	}
+
+	// GetAutostart
+	autostartRec := postRuntime(t, h, allowedOrigin, map[string]any{
+		"object": objCall,
+		"method": methodCallBinding,
+		"args":   map[string]any{"methodID": idGetAutostart},
+	})
+	if autostartRec.Code != http.StatusOK {
+		t.Fatalf("GetAutostart status = %d, body = %s", autostartRec.Code, autostartRec.Body.String())
+	}
+	var autoStatus keys.AutostartStatus
+	if err := json.Unmarshal(autostartRec.Body.Bytes(), &autoStatus); err != nil {
+		t.Fatalf("decode GetAutostart: %v", err)
 	}
 
 	// Keys

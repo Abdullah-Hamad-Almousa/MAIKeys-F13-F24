@@ -164,13 +164,22 @@
     <button type="button" class="btn secondary" onclick={onRefresh} disabled={loading}>
       {loading ? 'Checking…' : 'Refresh'}
     </button>
-    <button
-      type="button"
-      class="btn secondary"
-      onclick={() => openExternal(appInfo.ReleasesURL)}
-    >
-      GitHub Releases ↗
-    </button>
+    <div class="toolbar-links">
+      <button
+        type="button"
+        class="btn secondary"
+        onclick={() => openExternal(appInfo.WebsiteURL || 'https://www.modelai.website')}
+      >
+        Website ↗
+      </button>
+      <button
+        type="button"
+        class="btn secondary"
+        onclick={() => openExternal(appInfo.ReleasesURL)}
+      >
+        GitHub Releases ↗
+      </button>
+    </div>
   </div>
 
   <div class="dialog-body">
@@ -365,9 +374,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 10px 16px;
     border-bottom: 1px solid var(--border);
+  }
+
+  .toolbar-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   .dialog-body {

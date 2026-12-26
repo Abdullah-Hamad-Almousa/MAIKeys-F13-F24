@@ -26,12 +26,14 @@ const (
 )
 
 var (
-	idAppInfo  = methodID("AppInfo")
-	idCancel   = methodID("Cancel")
-	idKeys     = methodID("Keys")
-	idReleases = methodID("Releases")
-	idSend     = methodID("Send")
-	idStatus   = methodID("Status")
+	idAppInfo      = methodID("AppInfo")
+	idCancel       = methodID("Cancel")
+	idGetAutostart = methodID("GetAutostart")
+	idKeys         = methodID("Keys")
+	idReleases     = methodID("Releases")
+	idSend         = methodID("Send")
+	idSetAutostart = methodID("SetAutostart")
+	idStatus       = methodID("Status")
 )
 
 func methodID(name string) uint32 {
@@ -187,6 +189,9 @@ func handleServiceCall(w http.ResponseWriter, rawArgs json.RawMessage, svc *keys
 		svc.Cancel()
 		writeJSON(w, http.StatusOK, nil)
 
+	case idGetAutostart:
+		writeJSON(w, http.StatusOK, svc.GetAutostart())
+
 	case idKeys:
 		writeJSON(w, http.StatusOK, svc.Keys())
 
@@ -213,6 +218,23 @@ func handleServiceCall(w http.ResponseWriter, rawArgs json.RawMessage, svc *keys
 			return
 		}
 		writeJSON(w, http.StatusOK, nil)
+
+	case idSetAutostart:
+		if len(args.Args) < 1 {
+			writeError(w, http.StatusBadRequest, "TypeError", "missing enabled argument")
+			return
+		}
+		var enabled bool
+		if err := json.Unmarshal(args.Args[0], &enabled); err != nil {
+			writeError(w, http.StatusBadRequest, "TypeError", fmt.Sprintf("invalid enabled argument: %v", err))
+			return
+		}
+		st, err := svc.SetAutostart(enabled)
+		if err != nil {
+			writeError(w, http.StatusUnprocessableEntity, "RuntimeError", err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, st)
 
 	case idStatus:
 		writeJSON(w, http.StatusOK, svc.Status())

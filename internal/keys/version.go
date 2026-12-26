@@ -11,7 +11,10 @@ import (
 
 // AppVersion is the installed application version, optionally overridden at build time via:
 // -ldflags "-X key-sender/internal/keys.AppVersion=..."
-var AppVersion = "0.2.1"
+var AppVersion = "0.2.2"
+
+// AppWebsiteURL is the official application website URL.
+const AppWebsiteURL = "https://www.modelai.website"
 
 // ReleasesRepo is the GitHub owner/repo hosting release downloads.
 const ReleasesRepo = "Abdullah-Hamad-Almousa/Linux-Key-F13-F24"
@@ -28,6 +31,7 @@ type VersionInfo struct {
 	Arch        string
 	RepoURL     string
 	ReleasesURL string
+	WebsiteURL  string
 }
 
 // ReleaseAsset describes a downloadable file attached to a GitHub release.
@@ -70,7 +74,7 @@ func normalizeVersion(v string) string {
 	trimmed = strings.TrimPrefix(trimmed, "v")
 	trimmed = strings.TrimPrefix(trimmed, "V")
 	if trimmed == "" {
-		return "0.2.1"
+		return "0.2.2"
 	}
 	return trimmed
 }
@@ -84,6 +88,7 @@ func (s *KeyService) AppInfo() VersionInfo {
 		Arch:        runtime.GOARCH,
 		RepoURL:     repoURL,
 		ReleasesURL: repoURL + "/releases",
+		WebsiteURL:  AppWebsiteURL,
 	}
 }
 

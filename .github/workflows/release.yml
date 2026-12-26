@@ -199,7 +199,7 @@ jobs:
             APP_VERSION="${{ env.APP_VERSION }}"
             PKG_VERSION="${APP_VERSION#v}"
             if [ -z "$PKG_VERSION" ]; then
-              PKG_VERSION="0.2.1"
+              PKG_VERSION="0.2.2"
             fi
 
             echo "Building MAIKeys version=${PKG_VERSION} (APP_VERSION='${APP_VERSION}')"

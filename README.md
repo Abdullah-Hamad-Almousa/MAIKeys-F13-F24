@@ -27,6 +27,7 @@ Looking for older versions? See **[All Releases / Older Versions](https://github
 - **Configurable delay countdown** (0–10 s, default 3 s) so you can focus the target window before the key fires, with live countdown overlay and cancellation
 - **Repeat, interval, and hold controls** (repeat 1–100, interval 20–5000 ms, hold 10–1000 ms) persisted to `localStorage`
 - **Always on Top** window toggle
+- **Start on login** toggle (Linux/FreeBSD XDG autostart, Windows Run registry, macOS LaunchAgent)
 - **Backend status bar** and **Recent Sends** history log
 - **In-app version & downloads dialog** showing the installed version and published GitHub releases with direct download buttons
 
@@ -167,8 +168,8 @@ Wails v3 does not natively target FreeBSD, so the FreeBSD `amd64` release uses a
 GitHub Actions automatically builds installers for Windows, macOS, and Linux, injects the tag version into the app binary, and publishes a GitHub Release whenever you push a `v*` tag:
 
 ```bash
-git tag v0.2.1
-git push origin v0.2.1
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
 ## Testing F13–F24 Output

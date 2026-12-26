@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Events, Window } from '@wailsio/runtime';
+  import { Browser, Events, Window } from '@wailsio/runtime';
   import { KeyService } from '../bindings/key-sender/internal/keys';
   import { KeysenderCountdown, KeysenderSent } from '../bindings/events';
   import StatusBar from './lib/StatusBar.svelte';
@@ -10,10 +10,11 @@
   import RecentLog from './lib/RecentLog.svelte';
   import ReleasesModal from './lib/ReleasesModal.svelte';
   import { DEFAULT_KEYS, loadSettings, saveSettings } from './lib/settings';
-  import type { ReleaseInfo, VersionInfo } from '../bindings/key-sender/internal/keys';
+  import type { AutostartStatus, ReleaseInfo, VersionInfo } from '../bindings/key-sender/internal/keys';
   import type { BackendStatusInfo, KeySenderSettings, LogEntry } from './lib/types';
 
   const FALLBACK_REPO_URL = 'https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24';
+  const FALLBACK_WEBSITE_URL = 'https://www.modelai.website';
 
   let keys = $state<string[]>([...DEFAULT_KEYS]);
   let settings = $state<KeySenderSettings>(loadSettings());
@@ -35,12 +36,19 @@
   let recentLogs = $state<LogEntry[]>([]);
 
   let appInfo = $state<VersionInfo>({
-    Current: '0.2.1',
+    Current: '0.2.2',
     OS: '',
     Arch: '',
     RepoURL: FALLBACK_REPO_URL,
     ReleasesURL: `${FALLBACK_REPO_URL}/releases`,
+    WebsiteURL: FALLBACK_WEBSITE_URL,
   });
+  let autostart = $state<AutostartStatus>({
+    Supported: true,
+    Enabled: false,
+    Reason: '',
+  });
+  let autostartBusy = $state(false);
   let releasesOpen = $state(false);
   let releases = $state<ReleaseInfo[]>([]);
   let releasesLoading = $state(false);
@@ -151,6 +159,38 @@
   async function handleToggleAlwaysOnTop(enabled: boolean): Promise<void> {
     settings = { ...settings, alwaysOnTop: enabled };
     await applyAlwaysOnTop(enabled);
+  }
+
+  async function loadAutostart(): Promise<void> {
+    try {
+      const status = await KeyService.GetAutostart();
+      if (status) {
+        autostart = status;
+      }
+    } catch {
+      // Keep default autostart state
+    }
+  }
+
+  async function handleToggleAutostart(enabled: boolean): Promise<void> {
+    if (autostartBusy || !autostart.Supported) return;
+    autostartBusy = true;
+    try {
+      const updated = await KeyService.SetAutostart(enabled);
+      autostart = updated;
+    } catch (err) {
+      sendError = `Failed to update Start on login: ${extractErrorMessage(err)}`;
+      await loadAutostart();
+    } finally {
+      autostartBusy = false;
+    }
+  }
+
+  function openExternal(url: string): void {
+    if (!url) return;
+    void Browser.OpenURL(url).catch(() => {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
   }
 
   async function handleSend(key: string): Promise<void> {
@@ -330,6 +370,7 @@
     void loadKeys();
     void refreshStatus();
     void loadAppInfo();
+    void loadAutostart();
     void loadReleases(true);
     if (settings.alwaysOnTop) {
       void applyAlwaysOnTop(true);
@@ -396,11 +437,28 @@
   <SettingsPanel
     {settings}
     disabled={isSending}
+    autostartSupported={autostart.Supported}
+    autostartEnabled={autostart.Enabled}
+    {autostartBusy}
+    autostartReason={autostart.Reason}
     onUpdate={handleUpdateSettings}
     onToggleAlwaysOnTop={handleToggleAlwaysOnTop}
+    onToggleAutostart={handleToggleAutostart}
   />
 
   <RecentLog entries={recentLogs} onClear={handleClearLog} />
+
+  <footer class="app-footer">
+    <span>Built to use F13–F24 shortcuts on any keyboard</span>
+    <span class="footer-dot" aria-hidden="true">·</span>
+    <button
+      type="button"
+      class="website-link"
+      onclick={() => openExternal(appInfo.WebsiteURL || FALLBACK_WEBSITE_URL)}
+    >
+      www.modelai.website ↗
+    </button>
+  </footer>
 </main>
 
 {#if isSending && activeKey}
@@ -554,5 +612,35 @@
     line-height: 1;
     cursor: pointer;
     padding: 0 4px;
+  }
+
+  .app-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  .footer-dot {
+    opacity: 0.6;
+  }
+
+  .website-link {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--accent-hover);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .website-link:hover {
+    text-decoration: underline;
   }
 </style>

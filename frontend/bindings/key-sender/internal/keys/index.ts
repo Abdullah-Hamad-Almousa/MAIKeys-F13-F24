@@ -6,7 +6,8 @@ export {
     KeyService
 };
 
-export type {
+export {
+    AutostartStatus,
     ReleaseAsset,
     ReleaseInfo,
     SendRequest,

@@ -5,15 +5,25 @@
   interface Props {
     settings: KeySenderSettings;
     disabled?: boolean;
+    autostartSupported?: boolean;
+    autostartEnabled?: boolean;
+    autostartBusy?: boolean;
+    autostartReason?: string;
     onUpdate: (next: KeySenderSettings) => void;
     onToggleAlwaysOnTop: (value: boolean) => void;
+    onToggleAutostart: (value: boolean) => void;
   }
 
   let {
     settings,
     disabled = false,
+    autostartSupported = true,
+    autostartEnabled = false,
+    autostartBusy = false,
+    autostartReason = '',
     onUpdate,
     onToggleAlwaysOnTop,
+    onToggleAutostart,
   }: Props = $props();
 
   function updateField<K extends keyof KeySenderSettings>(
@@ -60,14 +70,29 @@
 <section class="settings-card" aria-label="Send settings">
   <div class="settings-header">
     <h2>Settings</h2>
-    <label class="toggle-label">
-      <input
-        type="checkbox"
-        checked={settings.alwaysOnTop}
-        onchange={(e) => onToggleAlwaysOnTop((e.currentTarget as HTMLInputElement).checked)}
-      />
-      <span>Always on top</span>
-    </label>
+    <div class="toggles-group">
+      <label
+        class="toggle-label"
+        class:is-disabled={!autostartSupported || autostartBusy}
+        title={!autostartSupported && autostartReason ? autostartReason : 'Launch MAIKeys automatically when you sign in'}
+      >
+        <input
+          type="checkbox"
+          checked={autostartEnabled}
+          disabled={!autostartSupported || autostartBusy}
+          onchange={(e) => onToggleAutostart((e.currentTarget as HTMLInputElement).checked)}
+        />
+        <span>Start on login</span>
+      </label>
+      <label class="toggle-label">
+        <input
+          type="checkbox"
+          checked={settings.alwaysOnTop}
+          onchange={(e) => onToggleAlwaysOnTop((e.currentTarget as HTMLInputElement).checked)}
+        />
+        <span>Always on top</span>
+      </label>
+    </div>
   </div>
 
   <div class="delay-row">
@@ -191,7 +216,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .toggles-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
   }
 
   h2 {
@@ -213,12 +246,21 @@
     cursor: pointer;
   }
 
+  .toggle-label.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   .toggle-label input[type='checkbox'] {
     width: 16px;
     height: 16px;
     accent-color: var(--accent);
     cursor: pointer;
     margin: 0;
+  }
+
+  .toggle-label input[type='checkbox']:disabled {
+    cursor: not-allowed;
   }
 
   .delay-row {

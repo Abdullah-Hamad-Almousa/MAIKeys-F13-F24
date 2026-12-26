@@ -8,7 +8,7 @@
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
+import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Create } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -18,7 +18,9 @@ import * as $models from "./models.js";
  * AppInfo returns metadata about the currently running build and platform.
  */
 export function AppInfo(): $CancellablePromise<$models.VersionInfo> {
-    return $Call.ByID(1161177624);
+    return $Call.ByID(1161177624).then(($result: any) => {
+        return $$createType0($result);
+    });
 }
 
 /**
@@ -29,17 +31,30 @@ export function Cancel(): $CancellablePromise<void> {
 }
 
 /**
+ * GetAutostart returns the current start-on-login state for the running platform.
+ */
+export function GetAutostart(): $CancellablePromise<$models.AutostartStatus> {
+    return $Call.ByID(1052675472).then(($result: any) => {
+        return $$createType1($result);
+    });
+}
+
+/**
  * Keys returns all supported extended function key names (F13–F24).
  */
-export function Keys(): $CancellablePromise<string[] | null> {
-    return $Call.ByID(3556539381);
+export function Keys(): $CancellablePromise<string[]> {
+    return $Call.ByID(3556539381).then(($result: any) => {
+        return $$createType2($result);
+    });
 }
 
 /**
  * Releases fetches up to 10 published (non-draft) releases from GitHub.
  */
-export function Releases(): $CancellablePromise<$models.ReleaseInfo[] | null> {
-    return $Call.ByID(2288950255);
+export function Releases(): $CancellablePromise<$models.ReleaseInfo[]> {
+    return $Call.ByID(2288950255).then(($result: any) => {
+        return $$createType4($result);
+    });
 }
 
 /**
@@ -50,8 +65,27 @@ export function Send(req: $models.SendRequest): $CancellablePromise<void> {
 }
 
 /**
+ * SetAutostart enables or disables start-on-login for the current user.
+ */
+export function SetAutostart(enabled: boolean): $CancellablePromise<$models.AutostartStatus> {
+    return $Call.ByID(3918348444, enabled).then(($result: any) => {
+        return $$createType1($result);
+    });
+}
+
+/**
  * Status reports the current backend availability and diagnostic message.
  */
 export function Status(): $CancellablePromise<$models.StatusInfo> {
-    return $Call.ByID(1352106583);
+    return $Call.ByID(1352106583).then(($result: any) => {
+        return $$createType5($result);
+    });
 }
+
+// Private type creation functions
+const $$createType0 = $models.VersionInfo.createFrom;
+const $$createType1 = $models.AutostartStatus.createFrom;
+const $$createType2 = $Create.Array($Create.Any);
+const $$createType3 = $models.ReleaseInfo.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = $models.StatusInfo.createFrom;

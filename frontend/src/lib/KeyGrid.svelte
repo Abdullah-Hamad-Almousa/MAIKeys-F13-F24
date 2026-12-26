@@ -25,6 +25,7 @@
     {#each keys as keyName (keyName)}
       {@const isActive = activeKey === keyName}
       {@const isUnsupported = unsupportedSet.has(keyName)}
+      {@const subLabel = isUnsupported ? 'N/A' : isActive ? 'Active' : repeatCount > 1 ? `×${repeatCount}` : ''}
       <button
         type="button"
         class="key-btn"
@@ -33,10 +34,12 @@
         disabled={disabled || isUnsupported}
         title={isUnsupported ? `${keyName} is not supported on this platform (F13–F20 only)` : undefined}
         onclick={() => onSend(keyName)}
-        aria-label={isUnsupported ? `${keyName} (not supported)` : `Send ${keyName}`}
+        aria-label={isUnsupported ? `${keyName} (not supported)` : `Key ${keyName}`}
       >
         <span class="key-label">{keyName}</span>
-        <span class="key-sub">{isUnsupported ? 'N/A' : isActive ? 'Active' : repeatCount > 1 ? `Send ×${repeatCount}` : 'Send'}</span>
+        {#if subLabel}
+          <span class="key-sub">{subLabel}</span>
+        {/if}
       </button>
     {/each}
   </div>

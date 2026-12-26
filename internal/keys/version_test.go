@@ -16,9 +16,9 @@ func TestNormalizeVersion(t *testing.T) {
 		{"V0.5.0", "0.5.0"},
 		{"  v2.0.0  ", "2.0.0"},
 		{"0.1.0", "0.1.0"},
-		{"", "0.2.1"},
-		{"   ", "0.2.1"},
-		{"v", "0.2.1"},
+		{"", "0.2.2"},
+		{"   ", "0.2.2"},
+		{"v", "0.2.2"},
 	}
 	for _, tc := range tests {
 		if got := normalizeVersion(tc.in); got != tc.want {
@@ -50,6 +50,9 @@ func TestKeyServiceAppInfo(t *testing.T) {
 	}
 	if info.ReleasesURL != wantRepo+"/releases" {
 		t.Fatalf("ReleasesURL = %q, want %q", info.ReleasesURL, wantRepo+"/releases")
+	}
+	if info.WebsiteURL != AppWebsiteURL {
+		t.Fatalf("WebsiteURL = %q, want %q", info.WebsiteURL, AppWebsiteURL)
 	}
 }
 
