@@ -1,10 +1,21 @@
 # MAIKeys (F13–F24)
 
-[![Latest Release](https://img.shields.io/github/v/release/Abdullah-Hamad-Almousa/Linux-Key-F13-F24?label=Release)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest)
-[![Release Workflow](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml/badge.svg)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/actions/workflows/release.yml)
-[![Total Downloads](https://img.shields.io/github/downloads/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/total?label=Downloads)](https://github.com/Abdullah-Hamad-Almousa/Linux-Key-F13-F24/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/Abdullah-Hamad-Almousa/MAIKeys-F13-F24?label=Release)](https://github.com/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/releases/latest)
+[![Release Workflow](https://github.com/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/actions/workflows/release.yml/badge.svg)](https://github.com/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/actions/workflows/release.yml)
+[![Total Downloads](https://img.shields.io/github/downloads/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/total?label=Downloads)](https://github.com/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/releases/latest)
 
-A lightweight desktop utility built with **Go**, **Wails v3**, and **Svelte 5** that sends real `F13`–`F24` key press and release events to whichever window currently has focus. Useful for binding extra macro keys or triggering custom desktop/application shortcuts without needing physical F13–F24 keys on your keyboard.
+MAIKeys is a free desktop utility that sends real extended function keys to the app in focus. Use those keys for OBS, streaming, editing, gaming, and macros so you can keep your regular shortcuts available.
+
+**Platforms** Windows, Linux, and FreeBSD support F13–F24. macOS supports F13–F20.
+
+- Send extended function keys from an on-screen keypad.
+- Set a countdown so you can switch to the target window before the key is sent.
+- Adjust the repeat count, interval, and hold time for a key.
+- Keep the keypad visible with the Always on Top toggle and review recent key sends.
+
+[MAIKeys on ModelAI](https://www.modelai.website/apps/maikeys/) · [Latest release](https://github.com/Abdullah-Hamad-Almousa/MAIKeys-F13-F24/releases/latest)
+
+See [LICENSE](LICENSE) for software terms.
 
 ## Download
 
